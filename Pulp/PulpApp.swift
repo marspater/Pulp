@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private lazy var settingsScene = NSHostingSceneRepresentation { [settings] in
         Settings { SettingsView(settings: settings) }
     }
+    // The types look redundant. Without them, these two wait for each other to say what they are.
     private lazy var statusItem: StatusItemController = StatusItemController(model: model) { [weak self] in
         self?.popUp.hide()
     } openSettings: { [weak self] in

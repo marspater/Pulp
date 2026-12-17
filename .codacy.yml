@@ -1,8 +1,14 @@
 ---
 # Codacy, https://app.codacy.com. It scans on its own servers after every push, so CI has nothing to do with it.
+# Which rules are on is set over there. A file can't do that.
 exclude_paths:
   - "DesignSystem/Fonts/**"
   - "Pulp/*.xcstrings"
   - "Pulp.xcodeproj/**"
   # Prose. Nobody needs to hear that a sentence is longer than 80 characters.
-  - "**/*.md"
+  - "**.md"
+engines:
+  shellcheck:
+    exclude_paths:
+      # It only speaks bash. This is zsh, and neither of them is going to learn.
+      - "Tools/audit.sh"

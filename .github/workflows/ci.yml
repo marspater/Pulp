@@ -20,8 +20,9 @@ jobs:
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-      # Empty until the secret exists, and always empty for pull requests from forks. Then SonarQube is skipped.
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # False until the secret exists, and always for pull requests from forks. Then SonarQube is skipped.
+      # The token itself only goes to the step that needs it.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,9 +47,11 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET=27.0
 
       - name: Convert the coverage for SonarQube
-        if: env.SONAR_TOKEN != ''
+        if: env.HAS_SONAR_TOKEN == 'true'
         run: xcrun xccov view --archive --json build/tests.xcresult | python3 Tools/coverage.py > build/coverage.xml
 
       - name: SonarQube
-        if: env.SONAR_TOKEN != ''
+        if: env.HAS_SONAR_TOKEN == 'true'
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

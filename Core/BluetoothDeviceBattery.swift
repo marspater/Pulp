@@ -33,7 +33,7 @@ nonisolated extension BluetoothDeviceBattery {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let controllers = root["SPBluetoothDataType"] as? [[String: Any]]
         else { return [] }
-        let connected = controllers.flatMap { $0["device_connected"] as? [[String: Any]] ?? [] }.flatMap { $0 }
+        let connected = controllers.flatMap { $0["device_connected"] as? [[String: Any]] ?? [] }.flatMap(\.self)
         return connected.compactMap { name, value in
             guard let properties = value as? [String: Any], let address = properties["device_address"] as? String
             else { return nil }

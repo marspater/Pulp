@@ -41,6 +41,17 @@ struct AppModelTests {
         #expect(model.selectedDeviceID == nil)
     }
 
+    /// A battery app that keeps looking at the battery is how batteries get low.
+    @Test(.timeLimit(.minutes(1))) func closingThePanelEndsTheRefresh() async throws {
+        let panel = Task { await model.refreshWhileVisible() }
+        // Long enough to be in the middle of the three seconds between two readings.
+        try await Task.sleep(for: .milliseconds(200))
+        let start = ContinuousClock.now
+        panel.cancel()
+        await panel.value
+        #expect(ContinuousClock.now - start < .seconds(1))
+    }
+
     @Test func theFruitBelongsToWhateverIsSelected() {
         #expect(model.flavor == .tangerine)
 

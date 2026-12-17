@@ -55,8 +55,7 @@ final class PeripheralMonitor: NSObject {
         }
         update()
         // Only headphones need the report, so nothing is launched without them.
-        guard central?.state == .poweredOn, connectedDevices.contains(where: { $0.deviceClassMajor == kBluetoothDeviceClassMajorAudio })
-        else { return }
+        guard central?.state == .poweredOn, hasAudio(connectedDevices) else { return }
         Task {
             guard let report = await SystemProfiler.report("SPBluetoothDataType") else { return }
             profiled = BluetoothDeviceBattery.devices(profilerJSON: report)
@@ -66,6 +65,10 @@ final class PeripheralMonitor: NSObject {
 
     private var connectedDevices: [IOBluetoothDevice] {
         (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
+    }
+
+    private func hasAudio(_ devices: [IOBluetoothDevice]) -> Bool {
+        devices.contains { $0.deviceClassMajor == kBluetoothDeviceClassMajorAudio }
     }
 
     private func update() {
@@ -78,6 +81,8 @@ final class PeripheralMonitor: NSObject {
             connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
         }
         let connected = connectedDevices
+        // Without headphones, nobody renews the report. Yesterday's levels are history, not news.
+        if !hasAudio(connected) { profiled = [] }
         for device in connected {
             let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
             if disconnectObservers[id] == nil {

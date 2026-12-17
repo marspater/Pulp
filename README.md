@@ -36,7 +36,7 @@ Then drag `Pulp.app` to Applications. The build is signed to run locally and is 
 xcodebuild -project Pulp.xcodeproj -scheme Pulp -derivedDataPath build test
 ```
 
-To see every event without touching a cable, run a debug build with `-demo events` or `-demo panel`.
+To see the battery events without touching a cable, run a debug build with `-demo events` or `-demo panel`.
 
 ## How it works
 

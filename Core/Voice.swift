@@ -40,6 +40,7 @@ nonisolated struct Voice: Equatable {
         if isSerious {
             switch snapshot.state {
             case .full: return AttributedString(localized: "Your battery is fully charged.")
+            case .holding where !snapshot.isHeldByLimit: return AttributedString(localized: "The charger may be too weak.")
             case .holding: return AttributedString(localized: "Holding at \(snapshot.level)% to protect the battery.")
             case .charging:
                 guard let time = snapshot.timeWhenFull else { return AttributedString(localized: "Calculating…") }
@@ -51,7 +52,7 @@ nonisolated struct Voice: Equatable {
         }
         return switch snapshot.state {
         case .full: "Nothing left to squeeze in."
-        case .holding: groovy("Parked at \(snapshot.level)%. It’s self-care.")
+        case .holding: groovy("Parked at \(snapshot.level)%. " + (snapshot.isHeldByLimit ? "It’s self-care." : "Weak wall tap?"))
         case .charging: snapshot.timeWhenFull.map { groovy("Full pulp by **\($0)**") } ?? "Checking the vibes…"
         case .discharging:
             snapshot.timeLeft(.narrow).map { groovy("**\($0)** " + (isLow ? "till lights out" : "of juice left")) }
@@ -88,13 +89,14 @@ nonisolated struct Voice: Equatable {
     /// What there is to say about a device besides its level.
     func summary(_ device: BluetoothDeviceBattery, isLow: Bool) -> String {
         guard device.level != nil else {
-            return isSerious ? String(localized: "No Battery Information") : "Refuses to say. Suspicious."
+            return isSerious ? String(localized: "No Battery Information") : "Won’t say. Suspicious."
         }
         let parts = isSerious
             ? [device.left.map { String(localized: "Left \($0)%") }, device.right.map { String(localized: "Right \($0)%") },
                device.chargingCase.map { String(localized: "Case \($0)%") }]
-            : [device.left.map { "L \($0)%" }, device.right.map { "R \($0)%" }, device.chargingCase.map { "Case \($0)%" }]
-        // With thin spaces, it fits on one line with 5 points to spare. With normal ones, it misses by 1.
+            : [device.left.map { "L\u{2009}\($0)%" }, device.right.map { "R\u{2009}\($0)%" },
+               device.chargingCase.map { "C\u{2009}\($0)%" }]
+        // Thin spaces, so that it still fits on one line when everything is at 100%. Good news shouldn't wrap.
         var lines = [parts.compactMap(\.self).joined(separator: isSerious ? " · " : "\u{2009}·\u{2009}")]
         if !isSerious {
             if isLow {
@@ -108,7 +110,11 @@ nonisolated struct Voice: Equatable {
 
     // MARK: Events
 
-    func title(_ event: PowerEvent) -> String {
+    func title(_ event: PowerEvent, _ snapshot: BatterySnapshot?) -> String {
+        // Plugged in doesn't mean charging. At the limit, the cable is only visiting.
+        if event == .pluggedIn, let snapshot, snapshot.state == .holding || snapshot.state == .full {
+            return headline(snapshot, isLow: false, isLowPowerMode: false)
+        }
         if isSerious {
             return switch event {
             case .pluggedIn: String(localized: "Charging…")
@@ -187,7 +193,7 @@ nonisolated struct Voice: Equatable {
     func nudge(_ kind: BluetoothDeviceBattery.Kind, name: String) -> String {
         switch kind {
         // Its charging port is on the belly. Somebody in Cupertino signed that off.
-        case .mouse: name.contains("Magic Mouse") ? "Needs a belly-up nap soon." : "Almost out of squeak."
+        case .mouse: name.contains("Magic Mouse") ? "Needs a belly-up nap." : "Almost out of squeak."
         case .headphones, .earbuds: "Going acoustic soon."
         case .keyboard: "Type your goodbyes."
         case .trackpad: "Losing its touch."

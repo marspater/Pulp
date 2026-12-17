@@ -28,10 +28,12 @@ struct PopUpView: View {
                     Text(title)
                         .font(BrandTheme.Typeface.headline)
                         .lineLimit(1)
+                        .accessibilityLabel(Voice.serious.title(state.event, model.snapshot))
                     Text(model.settings.voice.message(state.event, model.snapshot))
                         .font(BrandTheme.Typeface.caption)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(2)
+                        .accessibilityLabel(String(Voice.serious.message(state.event, model.snapshot).characters))
                 }
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,7 +60,7 @@ struct PopUpView: View {
         }
     }
 
-    private var title: String { model.settings.voice.title(state.event) }
+    private var title: String { model.settings.voice.title(state.event, model.snapshot) }
 
     private var level: Int? { state.event == .overheating ? nil : state.event.level ?? model.snapshot?.level }
 

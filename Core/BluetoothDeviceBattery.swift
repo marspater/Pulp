@@ -63,7 +63,10 @@ nonisolated extension BluetoothDeviceBattery {
                 (device.main, device.left, device.right, device.chargingCase)
                     = (levels.main, levels.left, levels.right, levels.chargingCase)
             }
-            if device.level == nil { device.main = registry[device.id]?.main ?? validLevel(gatt[device.name]) }
+            // What a device says itself is newer than the report. Earbuds only talk to the report.
+            if device.left == nil, device.right == nil {
+                device.main = registry[device.id]?.main ?? validLevel(gatt[device.name]) ?? device.main
+            }
             if device.kind == .other { device.kind = registry[device.id]?.kind ?? Kind(name: device.name) }
             return device
         }

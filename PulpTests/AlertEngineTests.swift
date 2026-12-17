@@ -44,6 +44,12 @@ struct AlertEngineTests {
                      (99, .full), (100, .full)]) == [.chargeLimit(80), .full])
     }
 
+    @Test func fullFiresOnceWhileTheLevelDrifts() {
+        #expect(run([(99, .charging), (100, .full), (98, .full), (97, .full), (96, .full), (95, .full)]) == [.full])
+        #expect(run([(99, .charging), (100, .full), (90, .discharging), (95, .charging), (100, .full)])
+            == [.full, .unplugged, .pluggedIn, .full])
+    }
+
     @Test func disabledAlertsStaySilent() {
         let off = AlertRules(low: 0, chargeLimit: 0, deviceLow: 0)
         #expect(run([(50, .discharging), (3, .discharging)], rules: off).isEmpty)

@@ -45,11 +45,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     }
 
     /// Opens the panel from code: a click on a pop-up, or opening the app again while the icon is hidden.
-    func open(showingDetails: Bool = false) {
+    func open() {
         // Only a real click starts a session. Without one, `close` dismisses directly.
         guard !isOpen else { return }
         isOpenedFromCode = true
-        present(showingDetails: showingDetails)
+        present()
     }
 
     func close(animated: Bool = true) {
@@ -79,11 +79,10 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         dismiss(animated: animated)
     }
 
-    private func present(showingDetails: Bool = false) {
+    private func present() {
         guard let frame = frame() else { return }
         onOpen()
         let presence = Presence()
-        presence.showsDetails = showingDetails
         self.presence = presence
         panel.setFrame(frame, display: false)
         panel.present(PanelView(model: model, presence: presence) { [weak self] action in
@@ -151,6 +150,6 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
         return MenuBarGlyph(
             level: snapshot.level, text: text, isPluggedIn: snapshot.state.isPluggedIn,
-            isLow: !snapshot.state.isPluggedIn && snapshot.level <= max(model.settings.rules.low, 10))
+            isLow: Flavor(snapshot: snapshot, lowThreshold: model.settings.rules.low, isLowPowerMode: false) == .grapefruit)
     }
 }

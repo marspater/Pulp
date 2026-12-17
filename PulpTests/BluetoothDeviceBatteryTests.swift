@@ -54,6 +54,15 @@ struct BluetoothDeviceBatteryTests {
         #expect(Device.devices(profilerJSON: Data("nonsense".utf8)).isEmpty)
     }
 
+    @Test func liveLevelsBeatAnOldReport() {
+        let old = [Device(id: "m", name: "Magic Mouse", main: 60), Device(id: "g", name: "Gaming Mouse", main: 60),
+                   Device(id: "s", name: "Speaker", main: 60)]
+        let roster = Device.roster(
+            connected: old.map { Device(id: $0.id, name: $0.name) }, profiler: old,
+            hid: [Device(id: "m", name: "Magic Mouse", main: 8)], gatt: ["Gaming Mouse": 12])
+        #expect(roster.map(\.level) == [8, 12, 60])
+    }
+
     @Test func disconnectedDevicesLeaveTheRoster() {
         let gatt = ["Gaming Mouse": 55]
         let mouse = Device(id: "m", name: "Gaming Mouse")

@@ -32,7 +32,6 @@ nonisolated struct ChargingMetrics: Sendable, Equatable {
 
 nonisolated struct BatteryHealth: Sendable, Equatable {
     var maximumCapacity: Int
-    var isOfficial: Bool
 }
 
 nonisolated struct BatterySnapshot: Sendable, Equatable {
@@ -41,6 +40,9 @@ nonisolated struct BatterySnapshot: Sendable, Equatable {
     /// Until empty while discharging, until full while charging.
     var minutesRemaining: Int?
     var metrics = ChargingMetrics()
+
+    /// macOS offers no charge limit below 80%. A Mac that stops far below that isn't careful, it's underfed.
+    var isHeldByLimit: Bool { state == .holding && level >= 75 }
 }
 
 // MARK: - Readings
@@ -145,7 +147,7 @@ nonisolated extension BatteryHealth {
               let text = info["sppower_battery_health_maximum_capacity"] as? String,
               let percent = Int(text.filter(\.isNumber)), (1...100).contains(percent)
         else { return nil }
-        self.init(maximumCapacity: percent, isOfficial: true)
+        self.init(maximumCapacity: percent)
     }
 }
 

@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// Plays a fake battery through every event, since you can't unplug a charger from a test.
+/// Plays a fake battery through its day, since you can't unplug a charger from a test. Or overheat a Mac, politely.
 /// `Pulp -demo events` loops through the pop-ups, `-demo panel` shows the same story in the panel,
 /// and `-demo stress` opens and closes everything 100 times, like a toddler with a cupboard, and then goes idle,
 /// ready for `leaks`.

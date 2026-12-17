@@ -96,7 +96,7 @@ struct BatterySnapshotTests {
 
     @Test func officialHealth() {
         let json = #"{"SPPowerDataType":[{"_name":"x"},{"sppower_battery_health_info":{"sppower_battery_health_maximum_capacity":"98%"}}]}"#
-        #expect(BatteryHealth(profilerJSON: Data(json.utf8)) == BatteryHealth(maximumCapacity: 98, isOfficial: true))
+        #expect(BatteryHealth(profilerJSON: Data(json.utf8)) == BatteryHealth(maximumCapacity: 98))
         #expect(BatteryHealth(profilerJSON: Data("{}".utf8)) == nil)
         #expect(BatteryHealth(profilerJSON: Data()) == nil)
     }
@@ -105,7 +105,7 @@ struct BatterySnapshotTests {
         let metrics = ChargingMetrics(adapterWatts: 65, batteryWatts: -9.8, systemWatts: 9.8, cycleCount: 297,
                                       estimatedHealth: 97, temperature: 28)
         var snapshot = BatterySnapshot(level: 64, state: .discharging, metrics: metrics)
-        let health = BatteryHealth(maximumCapacity: 86, isOfficial: true)
+        let health = BatteryHealth(maximumCapacity: 86)
         #expect(snapshot.readings(health: health).map(\.kind) == [.maximumCapacity, .cycleCount, .system, .temperature])
         #expect(snapshot.readings(health: health).first == Reading(kind: .maximumCapacity, value: 86))
         #expect(snapshot.readings(health: nil).first == Reading(kind: .maximumCapacity, value: 97, isEstimate: true))

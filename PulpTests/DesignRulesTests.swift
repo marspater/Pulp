@@ -8,6 +8,7 @@ struct DesignRulesTests {
         var pattern: String
         /// Proves that the pattern still finds what it is for.
         var violation: String
+        var folders = ["Pulp"]
     }
 
     nonisolated static let rules = [
@@ -28,7 +29,9 @@ struct DesignRulesTests {
              pattern: #"[aA]nimation\(\.(?:spring|ease|linear|snappy|bouncy|smooth|interactive)"#, violation: "withAnimation(.easeOut) {"),
         Rule(testDescription: "Glass comes from glassShell or glassSurface", pattern: #"\.glassEffect\("#, violation: ".glassEffect(.regular)"),
         Rule(testDescription: "Clickable things are buttons", pattern: #"\.onTapGesture"#, violation: ".onTapGesture { open() }"),
-        Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#),
+        Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#,
+             // Most of the words live in Core.
+             folders: ["Pulp", "Core"]),
     ]
 
     nonisolated static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -38,8 +41,10 @@ struct DesignRulesTests {
         let pattern = try Regex(rule.pattern)
         #expect(rule.violation.contains(pattern))
 
-        let files = FileManager.default.enumerator(at: Self.root.appending(path: "Pulp"), includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" && $0.lastPathComponent != "Demo.swift" } ?? []
+        let files = rule.folders.flatMap {
+            FileManager.default.enumerator(at: Self.root.appending(path: $0), includingPropertiesForKeys: nil)?
+                .compactMap { $0 as? URL } ?? []
+        }.filter { $0.pathExtension == "swift" && $0.lastPathComponent != "Demo.swift" }
         #expect(files.count > 5)
         for file in files {
             for (index, line) in try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n").enumerated() {

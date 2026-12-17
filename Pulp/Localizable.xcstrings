@@ -2137,6 +2137,16 @@
         }
       }
     },
+    "The charger may be too weak." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можливо, адаптер заслабкий."
+          }
+        }
+      }
+    },
     "This Mac" : {
       "localizations" : {
         "uk" : {

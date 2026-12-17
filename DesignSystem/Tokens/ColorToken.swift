@@ -59,12 +59,13 @@ nonisolated enum Flavor: CaseIterable {
     static let crest = 0.28
 
     init(snapshot: BatterySnapshot, lowThreshold: Int, isLowPowerMode: Bool) {
+        let onBattery = Self(deviceLevel: snapshot.level, lowThreshold: lowThreshold)
         self = if snapshot.state.isPluggedIn { .lime }
-        else if snapshot.level <= max(lowThreshold, 10) { .grapefruit }
-        else if isLowPowerMode { .lemon }
-        else { .tangerine }
+        else if isLowPowerMode, onBattery != .grapefruit { .lemon }
+        else { onBattery }
     }
 
+    /// The one place that decides what low means. Turning the warning off doesn't make 10% any fuller.
     init(deviceLevel: Int, lowThreshold: Int) {
         self = deviceLevel <= max(lowThreshold, 10) ? .grapefruit : .tangerine
     }

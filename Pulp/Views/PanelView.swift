@@ -59,7 +59,7 @@ private struct Hero: View {
                 // Another device is another fruit. It fades in, because no power arrived.
                 .id(model.selectedDeviceID)
                 .transition(.opacity)
-                .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)
+                .reacts(reaction, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(level.map { "\($0)%" } ?? "–")
                         .number(.hero)
@@ -72,7 +72,8 @@ private struct Hero: View {
                         .contentTransition(.numericText())
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
+                // Not a Spacer. Even an empty one charges for the gap next to it.
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(BrandTheme.Space.xs)
             .accessibilityElement(children: .combine)
@@ -95,6 +96,13 @@ private struct Hero: View {
     private var voice: Voice { model.settings.voice }
     private var isLow: Bool { model.flavor == .grapefruit }
 
+    /// Only the fruit it happened to moves. The Mac doesn't shiver because the mouse is hungry.
+    private var reaction: Reaction? {
+        guard let event = model.lastEvent?.event else { return nil }
+        let isOnScreen = if case .deviceLow(let name, _, _) = event { model.selectedDevice?.name == name } else { model.selectedDevice == nil }
+        return isOnScreen ? Reaction(event) : nil
+    }
+
     private var level: Int? {
         if let device = model.selectedDevice { device.level } else { model.snapshot?.level }
     }
@@ -104,6 +112,7 @@ private struct Hero: View {
             Text(device.name).lineLimit(1)
         } else if let snapshot = model.snapshot {
             Text(voice.headline(snapshot, isLow: isLow, isLowPowerMode: model.isLowPowerMode))
+                .plainly(Voice.serious.headline(snapshot, isLow: isLow, isLowPowerMode: model.isLowPowerMode))
         } else {
             Text("No Battery")
         }
@@ -112,10 +121,13 @@ private struct Hero: View {
     @ViewBuilder private var subtitle: some View {
         if let device = model.selectedDevice {
             let text = voice.summary(device, isLow: isLow)
-            if !text.isEmpty { Text(text) }
+            if !text.isEmpty { Text(text).plainly(Voice.serious.summary(device, isLow: isLow)) }
         } else if let snapshot = model.snapshot {
             Text(voice.summary(snapshot, isLow: isLow))
+                .plainly(String(Voice.serious.summary(snapshot).characters))
             if model.isLowPowerMode { Label("Low Power Mode", systemImage: "leaf.fill") }
+            // With the panel open there is no pop-up, and a shivering fruit could just as well be cold.
+            if model.isHot { Label("Overheating", systemImage: "thermometer.sun.fill") }
         }
     }
 }
@@ -173,8 +185,11 @@ private struct Devices: View {
                 }
                 .buttonStyle(.row)
             } else if model.devices.isEmpty {
-                Notice(text: CBCentralManager.authorization == .denied
-                    ? String(localized: "Allow Bluetooth for Pulp in System Settings.") : model.settings.voice.noDevices)
+                if CBCentralManager.authorization == .denied {
+                    Notice(text: String(localized: "Allow Bluetooth for Pulp in System Settings."))
+                } else {
+                    Notice(text: model.settings.voice.noDevices).plainly(Voice.serious.noDevices)
+                }
             } else {
                 list
             }
@@ -202,7 +217,7 @@ private struct Devices: View {
                         name: device.name, symbol: device.kind.symbol, level: device.level, flavor: flavor,
                         isSelected: model.selectedDeviceID == device.id, selection: selection
                     ) { model.selectedDeviceID = device.id }
-                    .help(model.settings.voice.summary(device, isLow: flavor == .grapefruit))
+                    .help(Voice.serious.summary(device, isLow: flavor == .grapefruit))
                 }
             }
         }

@@ -49,7 +49,7 @@ Removed: `SUFeedURL`, `SUPublicEDKey`, `EN_API_KEY`, `EN_PROJECT_NAME`, `SD_SLAC
 |---|---|---|
 | Sparkle 2.4.2 | yes | Removed. No release feed exists for a personal build. |
 | EnalogSwift (branch `main`) | yes | Removed. Telemetry. |
-| DynamicColor 5.0.1 | 2 hex literals | `BrandTheme` |
+| DynamicColor 5.0.1 | 2 hex literals | `ColorToken` and `Flavor` |
 | FluidGradient 1.0.0 | linked, never imported | Removed |
 | KeyboardShortcuts 1.13.0 | linked, never imported | Removed |
 
@@ -62,7 +62,7 @@ No `.m`, `.mm`, `.h`, `.c` or bridging headers. Instead:
 | File | What it does | Replacement |
 |---|---|---|
 | `BBIOREGList.py` | parses `ioreg` text for Magic accessories | I/O Registry from Swift |
-| `BBProfilerList.py` | `system_profiler SPBluetoothDataType` | IOBluetooth and CoreBluetooth |
+| `BBProfilerList.py` | `system_profiler SPBluetoothDataType` | IOBluetooth and CoreBluetooth. The report is still the only source for AirPods levels, so it runs while headphones are connected |
 | `BBProfileScript.py` | runs `sudo profiles show`; the first MDM profile is sent to Enalog and Slack | Removed |
 | `Views/Window/BatteryBoi.app` | a compiled app with Sparkle binaries, committed by accident | Removed |
 | `xcuserdata`, `.DS_Store` | personal editor state | Removed, now ignored |
@@ -78,11 +78,11 @@ No `.m`, `.mm`, `.h`, `.c` or bridging headers. Instead:
 | two `python3` runs every 15 s, on the main thread | blocks the UI | native readers |
 | `pmset -g therm` | always ends by resetting to `.optimal`, so the overheating alert can never stay on; DEBUG only | `ProcessInfo.thermalState` |
 | `ioreg -l \| grep MaxCapacity` | returns 100 (a percentage) on Apple silicon; used as mAh | `BatteryData` keys |
-| `NSAppleScript` + admin rights for Low Power Mode | unreachable from the UI | Removed; opens Battery settings |
+| `NSAppleScript` + admin rights for Low Power Mode | unreachable from the UI | Removed |
 | `kIOMasterPortDefault` | deprecated | `kIOMainPortDefault` |
 | `ObservableObject`, Combine, `environmentObject` | legacy | Observation, `AsyncStream` |
 | one-parameter `onChange`, `.cornerRadius`, `interactiveSpring(blendDuration:)` | deprecated | current SwiftUI |
-| keyframe engine built on `asyncAfter` | schedules `n` copies of every step | native springs, `PhaseAnimator` |
+| keyframe engine built on `asyncAfter` | schedules `n` copies of every step | native springs, `keyframeAnimator` |
 | `CGDisplayPixelsWide(CGMainDisplayID())` for layout | wrong on any second display | the screen that owns the status item |
 | global mouse monitor added on every window move | leaks one monitor per move | one monitor, only while open |
 | `percent == 25` style alerts | missed if the level skips a value; repeats when it hovers | crossing + hysteresis |

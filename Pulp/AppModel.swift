@@ -9,6 +9,7 @@ final class AppModel {
     private(set) var devices: [BluetoothDeviceBattery] = []
     private(set) var health: BatteryHealth?
     private(set) var isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+    private(set) var isHot = false
     /// The last event and a counter, so that the same event twice in a row still animates.
     private(set) var lastEvent: (event: PowerEvent, count: Int)?
     /// Nil is this Mac.
@@ -19,7 +20,6 @@ final class AppModel {
     @ObservationIgnored private let observer = PowerSourceObserver()
     @ObservationIgnored private var peripherals: PeripheralMonitor?
     @ObservationIgnored private var engine = AlertEngine()
-    @ObservationIgnored private var wasHot = false
     /// False until `start`, so that a demo's readings aren't replaced by real ones.
     @ObservationIgnored private var isStarted = false
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
@@ -109,9 +109,9 @@ final class AppModel {
 
     private func checkTemperature() {
         let state = ProcessInfo.processInfo.thermalState
-        let isHot = state == .serious || state == .critical
+        let wasHot = isHot
+        isHot = state == .serious || state == .critical
         if isHot, !wasHot { send(.overheating) }
-        wasHot = isHot
     }
 
     private func setPeripherals(enabled: Bool) {

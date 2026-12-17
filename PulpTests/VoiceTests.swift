@@ -9,9 +9,12 @@ struct VoiceTests {
     private static func snapshot(_ state: PowerSourceState) -> BatterySnapshot {
         BatterySnapshot(level: 100, state: state, minutesRemaining: 23 * 60 + 58)
     }
+    nonisolated private static let kinds: [BluetoothDeviceBattery.Kind] = [
+        .headphones, .earbuds, .mouse, .keyboard, .trackpad, .gamepad, .speaker, .other,
+    ]
     nonisolated private static let events: [PowerEvent] = [
         .pluggedIn, .unplugged, .low(20), .low(8), .chargeLimit(95), .full, .overheating,
-    ]
+    ] + kinds.map { .deviceLow(name: $0 == .mouse ? "Magic Mouse" : "Device", kind: $0, level: 20) }
 
     /// Next to the big fruit.
     private static let heroSpace = BrandTheme.Size.panel.width - 4 * BrandTheme.Space.xs - BrandTheme.Size.heroRing - BrandTheme.Space.m
@@ -40,7 +43,7 @@ struct VoiceTests {
 
     @Test(arguments: events, states)
     func popUpFits(event: PowerEvent, state: PowerSourceState) throws {
-        let snapshot = Self.snapshot(state), title = voice.title(event)
+        let snapshot = Self.snapshot(state), title = voice.title(event, snapshot)
         let number = event == .overheating ? nil : "\(event.level ?? snapshot.level)%"
         var space = BrandTheme.Size.popUp.width - 4 * BrandTheme.Space.s - BrandTheme.Size.popUpRing
         if let number, !title.contains(number) {
@@ -54,6 +57,19 @@ struct VoiceTests {
         }
     }
 
+    @Test func pluggedInOnlyClaimsWhatIsTrue() {
+        func says(_ level: Int, _ state: PowerSourceState, _ voice: Voice) -> [String] {
+            let snapshot = BatterySnapshot(level: level, state: state)
+            return [voice.title(.pluggedIn, snapshot), String(voice.message(.pluggedIn, snapshot).characters)]
+        }
+        #expect(says(47, .charging, .serious) == ["Charging…", "Calculating…"])
+        #expect(says(80, .holding, .serious) == ["Not Charging", "Holding at 80% to protect the battery."])
+        #expect(says(47, .holding, .serious) == ["Not Charging", "The charger may be too weak."])
+        #expect(says(100, .full, .serious) == ["Charging Complete", "Your battery is fully charged."])
+        #expect(says(47, .holding, voice) == ["Taking Five", "Parked at 47%. Weak wall tap?"])
+        #expect(Voice.serious.title(.pluggedIn, nil) == "Charging…")
+    }
+
     @Test func lowBatteryNeverRepeatsYesterdaysJoke() {
         func joke(_ quip: Int, at level: Int) -> AttributedString { Voice(quip: quip).message(.low(level), nil) }
         for quip in 0..<30 {
@@ -65,16 +81,27 @@ struct VoiceTests {
 
     @Test func seriousIsSerious() {
         let mouse = BluetoothDeviceBattery(id: "m", name: "Magic Mouse", kind: .mouse, main: 14)
-        #expect(Voice.serious.title(.low(19)) == "19% Remaining")
+        #expect(Voice.serious.title(.low(19), nil) == "19% Remaining")
         #expect(Voice.serious.label(.cycleCount) == "Cycle Count")
         #expect(Voice.serious.summary(mouse, isLow: true).isEmpty)
-        #expect(voice.summary(mouse, isLow: true) == "Needs a belly-up nap soon.")
+        #expect(voice.summary(mouse, isLow: true) == "Needs a belly-up nap.")
         #expect(voice.summary(mouse, isLow: false).isEmpty)
+    }
+
+    @Test(arguments: kinds)
+    func devicesFit(kind: BluetoothDeviceBattery.Kind) {
+        let name = kind == .mouse ? "Magic Mouse" : "Device"
+        let silent = BluetoothDeviceBattery(id: "d", name: name, kind: kind)
+        let full = BluetoothDeviceBattery(id: "d", name: name, kind: kind, left: 100, right: 100, chargingCase: 100)
+        for (device, isLow) in [(silent, true), (full, false), (full, true)] {
+            let summary = voice.summary(device, isLow: isLow)
+            #expect(width(summary, 12, .medium) <= Self.heroSpace, "\(summary)")
+        }
     }
 
     @Test func unevenEarbuds() {
         var pods = BluetoothDeviceBattery(id: "p", name: "AirPods Pro", kind: .headphones, left: 72, right: 80, chargingCase: 41)
-        #expect(voice.summary(pods, isLow: false) == "L 72%\u{2009}·\u{2009}R 80%\u{2009}·\u{2009}Case 41%")
+        #expect(voice.summary(pods, isLow: false) == "L\u{2009}72%\u{2009}·\u{2009}R\u{2009}80%\u{2009}·\u{2009}C\u{2009}41%")
         #expect(Voice.serious.summary(pods, isLow: false) == "Left 72% · Right 80% · Case 41%")
         pods.left = 50
         let summary = voice.summary(pods, isLow: false)

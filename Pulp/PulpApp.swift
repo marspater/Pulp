@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UserNotifications
 
 @main
 enum PulpApp {
@@ -11,7 +12,7 @@ enum PulpApp {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private let settings = AppSettings()
     private lazy var model = AppModel(settings: settings)
     private lazy var settingsScene = NSHostingSceneRepresentation { [settings] in
@@ -32,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = statusItem
+        UNUserNotificationCenter.current().delegate = self
         Task { try? await Citrus.prepare() }
         model.onEvent = { [weak self] in self?.announce($0) }
         let workspace = NSWorkspace.shared.notificationCenter
@@ -44,8 +46,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { statusItem.open() }
+        // Also with Settings open. That's where people read that opening Pulp again helps.
+        statusItem.open()
         return false
+    }
+
+    /// Without this, macOS shows no banners while Settings is in front. The quiet ones get through without asking.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions {
+        notification.request.content.interruptionLevel == .passive ? .list : [.banner, .list]
     }
 
     private func announce(_ event: PowerEvent) {

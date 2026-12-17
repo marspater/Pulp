@@ -51,7 +51,8 @@ nonisolated struct AlertEngine: Sendable {
             if snapshot.state != .full { events.append(.chargeLimit(level)) }
         }
 
-        if level <= 100 - Self.margin { firedFull = false }
+        // A full battery may sink to 95% on the charger and still call itself full. It said so once, that's enough.
+        if level <= 100 - Self.margin, snapshot.state != .full { firedFull = false }
         if snapshot.state == .full, !firedFull {
             firedFull = true
             events.append(.full)

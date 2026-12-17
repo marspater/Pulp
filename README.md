@@ -21,10 +21,30 @@ Your battery is a citrus slice with ten segments, and the light behind it is you
 
 <div align="center">
 
-| <img src=".github/images/tangerine.png" width="64" alt=""> | <img src=".github/images/lime.png" width="64" alt=""> | <img src=".github/images/lemon.png" width="64" alt=""> | <img src=".github/images/grapefruit.png" width="64" alt=""> |
-|:---:|:---:|:---:|:---:|
-| **Tangerine** | **Lime** | **Lemon** | **Grapefruit** |
-| On battery | Plugged in | Low Power Mode | Low, or too hot |
+<table>
+<thead>
+<tr>
+<th align="center" width="25%"><img src=".github/images/tangerine.png" width="64" alt=""></th>
+<th align="center" width="25%"><img src=".github/images/lime.png" width="64" alt=""></th>
+<th align="center" width="25%"><img src=".github/images/lemon.png" width="64" alt=""></th>
+<th align="center" width="25%"><img src=".github/images/grapefruit.png" width="64" alt=""></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><b>Tangerine</b></td>
+<td align="center"><b>Lime</b></td>
+<td align="center"><b>Lemon</b></td>
+<td align="center"><b>Grapefruit</b></td>
+</tr>
+<tr>
+<td align="center">On battery</td>
+<td align="center">Plugged in</td>
+<td align="center">Low Power Mode</td>
+<td align="center">Low, or too hot</td>
+</tr>
+</tbody>
+</table>
 
 </div>
 

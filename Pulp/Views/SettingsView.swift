@@ -1,0 +1,106 @@
+import ServiceManagement
+import SwiftUI
+
+struct SettingsView: View {
+    let settings: AppSettings
+
+    var body: some View {
+        TabView {
+            Tab("General", systemImage: "gearshape") { GeneralSettings(settings: settings) }
+            Tab("Notifications", systemImage: "bell.badge") { AlertSettings(settings: settings) }
+            Tab("About", systemImage: "info.circle") { AboutView() }
+        }
+        .scenePadding()
+        .frame(width: 460, height: 400)
+    }
+}
+
+private struct GeneralSettings: View {
+    @Bindable var settings: AppSettings
+    @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Launch at Login", isOn: $launchesAtLogin)
+                if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
+            }
+            Section {
+                Picker("Menu Bar Icon", selection: $settings.menuBarStyle) {
+                    ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.title) }
+                }
+            } footer: {
+                if settings.menuBarStyle == .hidden { Text("Open Pulp again to get to the panel.") }
+            }
+            Section {
+                Toggle("Show Bluetooth Devices", isOn: $settings.showsDevices)
+            }
+        }
+        .formStyle(.grouped)
+        .sensoryFeedback(.alignment, trigger: settings.menuBarStyle)
+        .onChange(of: launchesAtLogin) { _, isOn in
+            guard isOn != (SMAppService.mainApp.status == .enabled) else { return }
+            do {
+                if isOn { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                loginError = nil
+            } catch {
+                loginError = error.localizedDescription
+                launchesAtLogin = SMAppService.mainApp.status == .enabled
+            }
+        }
+    }
+}
+
+private struct AlertSettings: View {
+    @Bindable var settings: AppSettings
+
+    var body: some View {
+        Form {
+            Section {
+                threshold("Low Battery Alert", $settings.rules.low, Array(stride(from: 10, through: 50, by: 5)))
+                threshold("Charge Limit Alert", $settings.rules.chargeLimit, Array(stride(from: 70, through: 95, by: 5)))
+                threshold("Low Device Alert", $settings.rules.deviceLow, Array(stride(from: 10, through: 50, by: 5)))
+            }
+            Section {
+                Toggle("Show Pop-Up", isOn: $settings.showsPopUp)
+                Picker("Position", selection: $settings.popUpPosition) {
+                    ForEach(PopUpPosition.allCases, id: \.self) { Text($0.title) }
+                }
+                .disabled(!settings.showsPopUp)
+                Toggle("Send to Notification Center", isOn: $settings.sendsNotifications)
+                Toggle("Sound Effects", isOn: $settings.playsSounds)
+            }
+        }
+        .formStyle(.grouped)
+        .sensoryFeedback(.alignment, trigger: settings.rules)
+    }
+
+    private func threshold(_ title: LocalizedStringKey, _ value: Binding<Int>, _ options: [Int]) -> some View {
+        Picker(title, selection: value) {
+            Text("Disabled").tag(0)
+            ForEach(options, id: \.self) { Text("\($0)%").tag($0) }
+        }
+    }
+}
+
+private struct AboutView: View {
+    private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
+
+    var body: some View {
+        VStack(spacing: BrandTheme.Space.medium) {
+            CitrusRing(level: 100, flavor: .tangerine, diameter: 96)
+            Text(verbatim: "Pulp").font(BrandTheme.Typeface.hero)
+            Text("Version \(version)").foregroundStyle(.secondary)
+            Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            HStack {
+                Link("Source Code", destination: URL(string: "https://github.com/marspater/Pulp")!)
+                Link("BatteryBoi", destination: URL(string: "https://github.com/thebarbican19/BatteryBoi")!)
+            }
+            .buttonStyle(.glass)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

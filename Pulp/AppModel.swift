@@ -1,0 +1,121 @@
+import AppKit
+import Observation
+
+/// The one source of truth. Readings come in through `apply`, events go out through `onEvent`.
+@Observable
+final class AppModel {
+    let settings: AppSettings
+    private(set) var snapshot: BatterySnapshot?
+    private(set) var devices: [BluetoothDeviceBattery] = []
+    private(set) var health: BatteryHealth?
+    private(set) var isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+    /// The last event and a counter, so that the same event twice in a row still animates.
+    private(set) var lastEvent: (event: PowerEvent, count: Int)?
+    /// Nil is this Mac.
+    var selectedDeviceID: String?
+
+    @ObservationIgnored var onEvent: (PowerEvent) -> Void = { _ in }
+    @ObservationIgnored private let power = PowerMonitor()
+    @ObservationIgnored private let observer = PowerSourceObserver()
+    @ObservationIgnored private var peripherals: PeripheralMonitor?
+    @ObservationIgnored private var engine = AlertEngine()
+    @ObservationIgnored private var wasHot = false
+    /// False until `start`, so that a demo's readings aren't replaced by real ones.
+    @ObservationIgnored private var isStarted = false
+    @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+
+    init(settings: AppSettings) {
+        self.settings = settings
+    }
+
+    var selectedDevice: BluetoothDeviceBattery? { devices.first { $0.id == selectedDeviceID } }
+
+    var flavor: Flavor {
+        if let level = selectedDevice?.level {
+            return Flavor(deviceLevel: level, lowThreshold: settings.rules.deviceLow)
+        }
+        guard let snapshot else { return .tangerine }
+        return Flavor(snapshot: snapshot, lowThreshold: settings.rules.low, isLowPowerMode: isLowPowerMode)
+    }
+
+    func start() {
+        isStarted = true
+        tasks.append(Task { [changes = observer.changes] in
+            await refresh()
+            for await _ in changes { await refresh() }
+        })
+        observe(.default, .NSProcessInfoPowerStateDidChange) {
+            $0.isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+        observe(.default, ProcessInfo.thermalStateDidChangeNotification) { $0.checkTemperature() }
+        // macOS only posts thermal changes to processes that have read the state once.
+        checkTemperature()
+        observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification) { model in
+            Task { await model.refresh() }
+            model.peripherals?.refresh()
+        }
+        tasks.append(Task {
+            for await enabled in Observations({ self.settings.showsDevices }) { setPeripherals(enabled: enabled) }
+        })
+    }
+
+    func refresh() async {
+        // A Mac without a battery throws here, and the interface shows devices only.
+        guard isStarted, let reading = try? await power.snapshot() else { return }
+        apply(reading)
+    }
+
+    /// Runs while the panel is open. The caller's task is cancelled when it closes.
+    func refreshWhileVisible() async {
+        peripherals?.refresh()
+        health = await power.officialHealth()
+        while !Task.isCancelled {
+            await refresh()
+            try? await Task.sleep(for: .seconds(3), tolerance: .seconds(1))
+        }
+    }
+
+    func apply(_ reading: BatterySnapshot) {
+        let events = engine.events(for: reading, rules: settings.rules)
+        if snapshot != reading { snapshot = reading }
+        events.forEach(send)
+    }
+
+    func apply(_ devices: [BluetoothDeviceBattery]) {
+        let events = engine.events(for: devices, rules: settings.rules)
+        if self.devices != devices { self.devices = devices }
+        if selectedDevice == nil { selectedDeviceID = nil }
+        events.forEach(send)
+    }
+
+    private func send(_ event: PowerEvent) {
+        lastEvent = (event, (lastEvent?.count ?? 0) + 1)
+        onEvent(event)
+    }
+
+    private func checkTemperature() {
+        let state = ProcessInfo.processInfo.thermalState
+        let isHot = state == .serious || state == .critical
+        if isHot, !wasHot { send(.overheating) }
+        wasHot = isHot
+    }
+
+    private func setPeripherals(enabled: Bool) {
+        if enabled, peripherals == nil {
+            peripherals = PeripheralMonitor { [weak self] in self?.apply($0) }
+        } else if !enabled, let monitor = peripherals {
+            monitor.stop()
+            peripherals = nil
+            apply([])
+        }
+    }
+
+    private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ action: @escaping (AppModel) -> Void) {
+        tasks.append(Task { [weak self] in
+            for await _ in center.notifications(named: name).map({ _ in }) {
+                guard let self else { return }
+                action(self)
+            }
+        })
+    }
+}

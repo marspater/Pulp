@@ -1,0 +1,68 @@
+import Foundation
+import Observation
+
+enum MenuBarStyle: String, CaseIterable {
+    case percentage, time, cycles, empty, hidden
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .percentage: "Percentage"
+        case .time: "Time"
+        case .cycles: "Cycle Count"
+        case .empty: "Empty"
+        case .hidden: "Hidden"
+        }
+    }
+}
+
+enum PopUpPosition: String, CaseIterable {
+    case topLeft, top, topRight, bottomLeft, bottomRight
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .topLeft: "Top Left"
+        case .top: "Top"
+        case .topRight: "Top Right"
+        case .bottomLeft: "Bottom Left"
+        case .bottomRight: "Bottom Right"
+        }
+    }
+}
+
+@Observable
+final class AppSettings {
+    var menuBarStyle: MenuBarStyle { didSet { defaults.set(menuBarStyle.rawValue, forKey: "menuBarStyle") } }
+    var popUpPosition: PopUpPosition { didSet { defaults.set(popUpPosition.rawValue, forKey: "popUpPosition") } }
+    var showsPopUp: Bool { didSet { defaults.set(showsPopUp, forKey: "showsPopUp") } }
+    var sendsNotifications: Bool { didSet { defaults.set(sendsNotifications, forKey: "sendsNotifications") } }
+    var playsSounds: Bool { didSet { defaults.set(playsSounds, forKey: "playsSounds") } }
+    /// Off until asked for, because turning it on makes macOS ask for Bluetooth access.
+    var showsDevices: Bool { didSet { defaults.set(showsDevices, forKey: "showsDevices") } }
+    var rules: AlertRules {
+        didSet {
+            defaults.set(rules.low, forKey: "lowThreshold")
+            defaults.set(rules.chargeLimit, forKey: "chargeLimit")
+            defaults.set(rules.deviceLow, forKey: "deviceLowThreshold")
+        }
+    }
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        func bool(_ key: String, default value: Bool) -> Bool {
+            defaults.object(forKey: key) == nil ? value : defaults.bool(forKey: key)
+        }
+        func int(_ key: String, default value: Int) -> Int { defaults.object(forKey: key) as? Int ?? value }
+        menuBarStyle = defaults.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init) ?? .percentage
+        popUpPosition = defaults.string(forKey: "popUpPosition").flatMap(PopUpPosition.init) ?? .top
+        showsPopUp = bool("showsPopUp", default: true)
+        sendsNotifications = bool("sendsNotifications", default: true)
+        playsSounds = bool("playsSounds", default: true)
+        showsDevices = bool("showsDevices", default: false)
+        let standard = AlertRules()
+        rules = AlertRules(low: int("lowThreshold", default: standard.low),
+                           chargeLimit: int("chargeLimit", default: standard.chargeLimit),
+                           deviceLow: int("deviceLowThreshold", default: standard.deviceLow))
+    }
+}

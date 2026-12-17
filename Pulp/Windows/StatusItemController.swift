@@ -1,0 +1,138 @@
+import AppKit
+import Observation
+import SwiftUI
+
+@Observable
+final class Presence {
+    var isShown = false
+}
+
+/// The menu bar item and its panel.
+///
+/// Uses the expanded interface session that macOS 27 added for status items with their own window: the system
+/// decides when to open and close, so keyboard navigation and menu tracking behave like a real menu.
+final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegate {
+    /// Room for the shadow of the glass.
+    private static let margin: CGFloat = 32
+
+    private let model: AppModel
+    private let openSettings: () -> Void
+    private let onOpen: () -> Void
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let panel = GlassPanel(
+        size: NSSize(width: BrandTheme.panelWidth + margin * 2, height: 700), acceptsKey: true)
+    private var presence = Presence()
+    private var clickMonitor: Any?
+    private var glyphTask: Task<Void, Never>?
+
+    var isOpen: Bool { presence.isShown }
+
+    init(model: AppModel, onOpen: @escaping () -> Void, openSettings: @escaping () -> Void) {
+        self.model = model
+        self.onOpen = onOpen
+        self.openSettings = openSettings
+        super.init()
+        item.autosaveName = "Pulp"
+        item.expandedInterfaceDelegate = self
+        item.button?.setAccessibilityTitle("Pulp")
+        panel.onCancel = { [weak self] in self?.close() }
+        glyphTask = Task { [weak self, model] in
+            for await (glyph, style) in Observations({ (Self.glyph(for: model), model.settings.menuBarStyle) }) {
+                self?.show(glyph, style: style)
+            }
+        }
+    }
+
+    /// Opens the panel from code: a click on a pop-up, or opening the app again while the icon is hidden.
+    func open() {
+        // Only a real click starts a session. Without one, `close` dismisses directly.
+        if !isOpen { present() }
+    }
+
+    func close() {
+        if let session = item.expandedInterfaceSession { session.cancel() } else { dismiss(animated: true) }
+    }
+
+    // MARK: Expanded interface
+
+    func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) {
+        // Already open from code: the click means close.
+        if isOpen { expandedInterfaceSession.cancel() } else { present() }
+    }
+
+    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
+        dismiss(animated: animated)
+    }
+
+    private func present() {
+        onOpen()
+        let presence = Presence()
+        self.presence = presence
+        panel.setFrame(frame(), display: false)
+        panel.present(PanelView(model: model, presence: presence, margin: Self.margin) { [weak self] action in
+            self?.close()
+            switch action {
+            case .settings: self?.openSettings()
+            case .quit: NSApp.terminate(nil)
+            }
+        })
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            self?.close()
+        }
+        withAnimation(MotionTokens.arrive) { presence.isShown = true }
+    }
+
+    private func dismiss(animated: Bool) {
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+        clickMonitor = nil
+        let presence = presence
+        guard presence.isShown else { return }
+        withAnimation(animated ? MotionTokens.leave : nil, completionCriteria: .removed) {
+            presence.isShown = false
+        } completion: { [weak self] in
+            // Opened again in the meantime: that panel has its own presence.
+            guard let self, self.presence === presence else { return }
+            panel.tearDown()
+        }
+    }
+
+    /// Centred under the icon, on whichever display it was clicked.
+    private func frame() -> NSRect {
+        let screen = item.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens[0]
+        var frame = NSRect(origin: .zero, size: panel.frame.size)
+        var anchor = NSRect(x: screen.visibleFrame.maxX, y: screen.visibleFrame.maxY, width: 0, height: 0)
+        if item.isVisible, let button = item.button, let window = button.window {
+            anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+        }
+        frame.origin = NSPoint(
+            x: anchor.midX - frame.width / 2,
+            y: min(anchor.minY, screen.visibleFrame.maxY) - 6 - frame.height + Self.margin)
+        // Only sideways. The window is taller than its content, so its lower edge may leave the screen.
+        let sideways = frame.clamped(to: screen.visibleFrame.insetBy(dx: 10 - Self.margin, dy: 0))
+        frame.origin.x = sideways.minX
+        return frame
+    }
+
+    // MARK: Icon
+
+    private func show(_ glyph: MenuBarGlyph?, style: MenuBarStyle) {
+        item.isVisible = style != .hidden
+        item.button?.image = glyph?.image()
+            ?? NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil)
+        item.button?.setAccessibilityValue(glyph.map { "\($0.level)%" })
+    }
+
+    private static func glyph(for model: AppModel) -> MenuBarGlyph? {
+        guard let snapshot = model.snapshot else { return nil }
+        let text: String? = switch model.settings.menuBarStyle {
+        case .empty, .hidden: nil
+        case .time: snapshot.minutesRemaining.map { Duration.seconds($0 * 60).formatted(.time(pattern: .hourMinute)) }
+            ?? "\(snapshot.level)"
+        case .cycles: "\(snapshot.metrics.cycleCount ?? snapshot.level)"
+        case .percentage: "\(snapshot.level)"
+        }
+        return MenuBarGlyph(
+            level: snapshot.level, text: text, isPluggedIn: snapshot.state.isPluggedIn,
+            isLow: !snapshot.state.isPluggedIn && snapshot.level <= max(model.settings.rules.low, 10))
+    }
+}

@@ -1,0 +1,160 @@
+import CoreBluetooth
+import Foundation
+import IOBluetooth
+
+/// Batteries of connected Bluetooth devices.
+///
+/// On the main actor because IOBluetooth is not thread-safe and delivers its notifications on the main run loop.
+/// Creating one makes macOS ask for Bluetooth access.
+final class PeripheralMonitor: NSObject {
+    private static let batteryService = CBUUID(string: "180F")
+    private static let batteryLevel = CBUUID(string: "2A19")
+
+    private let onChange: ([BluetoothDeviceBattery]) -> Void
+    private var central: CBCentralManager?
+    private var peripherals: [UUID: CBPeripheral] = [:]
+    private var gattLevels: [String: Int] = [:]
+    private var connectObserver: IOBluetoothUserNotification?
+    private var disconnectObservers: [String: IOBluetoothUserNotification] = [:]
+    private var slowRefresh: Task<Void, Never>?
+
+    init(onChange: @escaping ([BluetoothDeviceBattery]) -> Void) {
+        self.onChange = onChange
+        super.init()
+        central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
+        connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
+        // AirPods and Magic accessories don't announce battery changes, so look again every ten minutes,
+        // and only while something is connected. The wide tolerance lets macOS batch the wake-up.
+        slowRefresh = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(600), tolerance: .seconds(180))
+                guard let self else { return }
+                if !disconnectObservers.isEmpty { refresh() }
+            }
+        }
+        refresh()
+    }
+
+    func stop() {
+        slowRefresh?.cancel()
+        connectObserver?.unregister()
+        disconnectObservers.values.forEach { $0.unregister() }
+        disconnectObservers = [:]
+        peripherals.values.forEach { central?.cancelPeripheralConnection($0) }
+        peripherals = [:]
+        central = nil
+    }
+
+    func refresh() {
+        let connected = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
+        for device in connected {
+            let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
+            if disconnectObservers[id] == nil {
+                disconnectObservers[id] = device.register(
+                    forDisconnectNotification: self, selector: #selector(deviceDisconnected))
+            }
+        }
+        readBatteryServices()
+        publish(connected)
+    }
+
+    private func publish(_ connected: [IOBluetoothDevice]) {
+        onChange(BluetoothDeviceBattery.roster(
+            connected: connected.map(BluetoothDeviceBattery.init(device:)),
+            hid: IORegistry.properties(ofClass: "AppleDeviceManagementHIDEventService")
+                .compactMap(BluetoothDeviceBattery.init(hidService:)),
+            gatt: gattLevels
+        ))
+    }
+
+    @objc private func deviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        Task {
+            // Right after connecting, the battery level isn't there yet.
+            try? await Task.sleep(for: .seconds(3))
+            refresh()
+        }
+    }
+
+    @objc private func deviceDisconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        disconnectObservers.removeValue(forKey: BluetoothDeviceBattery.normalizedID(device.addressString ?? ""))?.unregister()
+        refresh()
+    }
+
+    /// Third-party Low Energy devices: the standard Battery Service, which also pushes changes.
+    private func readBatteryServices() {
+        guard let central, central.state == .poweredOn else { return }
+        for peripheral in central.retrieveConnectedPeripherals(withServices: [Self.batteryService])
+        where peripherals[peripheral.identifier] == nil {
+            peripherals[peripheral.identifier] = peripheral
+            peripheral.delegate = self
+            central.connect(peripheral)
+        }
+    }
+}
+
+extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        if central.state == .poweredOn {
+            refresh()
+        } else {
+            peripherals = [:]
+            gattLevels = [:]
+        }
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        peripheral.discoverServices([Self.batteryService])
+    }
+
+    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Error)?) {
+        forget(peripheral)
+    }
+
+    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?) {
+        forget(peripheral)
+        refresh()
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: (any Error)?) {
+        peripheral.services?.forEach { peripheral.discoverCharacteristics([Self.batteryLevel], for: $0) }
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?) {
+        for characteristic in service.characteristics ?? [] where characteristic.uuid == Self.batteryLevel {
+            peripheral.readValue(for: characteristic)
+            if characteristic.properties.contains(.notify) { peripheral.setNotifyValue(true, for: characteristic) }
+        }
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: (any Error)?) {
+        guard let name = peripheral.name, let byte = characteristic.value?.first, gattLevels[name] != Int(byte) else { return }
+        gattLevels[name] = Int(byte)
+        refresh()
+    }
+
+    private func forget(_ peripheral: CBPeripheral) {
+        peripherals[peripheral.identifier] = nil
+        if let name = peripheral.name { gattLevels[name] = nil }
+    }
+}
+
+private extension BluetoothDeviceBattery {
+    init(device: IOBluetoothDevice) {
+        // Private selectors. Guarded, so if Apple removes them the level is simply unknown.
+        func level(_ key: String) -> Int? {
+            guard device.responds(to: NSSelectorFromString(key)) else { return nil }
+            return Self.validLevel((device.value(forKey: key) as? NSNumber)?.intValue)
+        }
+        let name = device.name ?? String(localized: "Bluetooth Device")
+        let named = Kind(name: name)
+        self.init(
+            id: Self.normalizedID(device.addressString ?? name),
+            name: name,
+            kind: named == .other ? Kind(majorClass: device.deviceClassMajor, minorClass: device.deviceClassMinor) : named,
+            main: level("batteryPercentSingle") ?? level("batteryPercentCombined"),
+            left: level("batteryPercentLeft"),
+            right: level("batteryPercentRight"),
+            chargingCase: level("batteryPercentCase")
+        )
+    }
+}

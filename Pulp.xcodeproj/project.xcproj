@@ -46,6 +46,8 @@
         "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription": "Pulp shows the battery level of your connected Bluetooth devices.",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "GPL-3.0. Based on BatteryBoi by Joe Barbour.",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/../Frameworks",
+        "CODE_SIGN_INJECT_BASE_ENTITLEMENTS[config=Release]": "NO",
+        "OTHER_CODE_SIGN_FLAGS[config=Release]": "--options=runtime",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.marspater.pulp",
         "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES",

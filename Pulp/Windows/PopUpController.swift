@@ -1,0 +1,84 @@
+import AppKit
+import SwiftUI
+
+@Observable
+final class PopUpState {
+    var event: PowerEvent
+    var count = 0
+    var isShown = false
+    var isExpanded = false
+
+    init(event: PowerEvent) { self.event = event }
+}
+
+/// The pop-up that reacts to plugging in, unplugging, low and full. A drop of glass that opens into a capsule.
+final class PopUpController {
+    private let model: AppModel
+    private let onClick: () -> Void
+    private let panel = GlassPanel(size: NSSize(width: 400, height: 136), acceptsKey: false)
+    private var state: PopUpState?
+    private var timeline: Task<Void, Never>?
+
+    init(model: AppModel, onClick: @escaping () -> Void) {
+        self.model = model
+        self.onClick = onClick
+    }
+
+    func show(_ event: PowerEvent) {
+        let state: PopUpState
+        if let current = self.state {
+            // Already on screen: change in place instead of starting over.
+            state = current
+            withAnimation(MotionTokens.morph) { state.event = event }
+            state.count += 1
+        } else {
+            state = PopUpState(event: event)
+            self.state = state
+            panel.setFrame(frame(), display: false)
+            panel.present(PopUpView(model: model, state: state) { [weak self] in
+                self?.hide()
+                self?.onClick()
+            })
+        }
+        timeline?.cancel()
+        timeline = Task {
+            do {
+                withAnimation(MotionTokens.arrive) { state.isShown = true }
+                try await Task.sleep(for: .milliseconds(320))
+                if state.count == 0 { state.count = 1 }
+                withAnimation(MotionTokens.arrive) { state.isExpanded = true }
+                try await Task.sleep(for: .seconds(4.5))
+                withAnimation(MotionTokens.leave) { state.isExpanded = false }
+                try await Task.sleep(for: .milliseconds(240))
+                withAnimation(MotionTokens.leave) { state.isShown = false }
+                try await Task.sleep(for: .milliseconds(320))
+                tearDown()
+            } catch {}
+        }
+    }
+
+    func hide() {
+        timeline?.cancel()
+        tearDown()
+    }
+
+    private func tearDown() {
+        panel.tearDown()
+        state = nil
+    }
+
+    private func frame() -> NSRect {
+        let bounds = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+        let size = panel.frame.size
+        let x = switch model.settings.popUpPosition {
+        case .topLeft, .bottomLeft: bounds.minX
+        case .top: bounds.midX - size.width / 2
+        case .topRight, .bottomRight: bounds.maxX - size.width
+        }
+        let y = switch model.settings.popUpPosition {
+        case .topLeft, .top, .topRight: bounds.maxY - size.height
+        case .bottomLeft, .bottomRight: bounds.minY
+        }
+        return NSRect(origin: NSPoint(x: x, y: y), size: size)
+    }
+}

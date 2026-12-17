@@ -26,7 +26,7 @@ struct DesignRulesTests {
              pattern: #"(?:weight: |[wW]eight\()\.(?:ultraLight|thin|light)\b"#, violation: ".fontWeight(.light)"),
         Rule(testDescription: "Animations come from MotionTokens",
              pattern: #"[aA]nimation\(\.(?:spring|ease|linear|snappy|bouncy|smooth|interactive)"#, violation: "withAnimation(.easeOut) {"),
-        Rule(testDescription: "Glass comes from glassCard, glassSurface or glassCapsule", pattern: #"\.glassEffect\("#, violation: ".glassEffect(.regular)"),
+        Rule(testDescription: "Glass comes from glassShell or glassSurface", pattern: #"\.glassEffect\("#, violation: ".glassEffect(.regular)"),
         Rule(testDescription: "Clickable things are buttons", pattern: #"\.onTapGesture"#, violation: ".onTapGesture { open() }"),
         Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#),
     ]

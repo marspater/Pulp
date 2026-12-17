@@ -100,4 +100,20 @@ struct BatterySnapshotTests {
         #expect(BatteryHealth(profilerJSON: Data("{}".utf8)) == nil)
         #expect(BatteryHealth(profilerJSON: Data()) == nil)
     }
+
+    @Test func readingsOnBatteryShowTheLoadOnce() {
+        let metrics = ChargingMetrics(adapterWatts: 65, batteryWatts: -9.8, systemWatts: 9.8, cycleCount: 297,
+                                      estimatedHealth: 97, temperature: 28)
+        var snapshot = BatterySnapshot(level: 64, state: .discharging, metrics: metrics)
+        let health = BatteryHealth(maximumCapacity: 86, isOfficial: true)
+        #expect(snapshot.readings(health: health).map(\.kind) == [.maximumCapacity, .cycleCount, .system, .temperature])
+        #expect(snapshot.readings(health: health).first == Reading(kind: .maximumCapacity, value: 86))
+        #expect(snapshot.readings(health: nil).first == Reading(kind: .maximumCapacity, value: 97, isEstimate: true))
+
+        snapshot.metrics.systemWatts = nil
+        #expect(snapshot.readings(health: nil)[2] == Reading(kind: .system, value: 9.8))
+
+        snapshot.state = .charging
+        #expect(snapshot.readings(health: nil).map(\.kind) == [.maximumCapacity, .cycleCount, .temperature, .charger, .battery])
+    }
 }

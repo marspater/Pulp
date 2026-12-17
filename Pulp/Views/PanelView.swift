@@ -8,22 +8,19 @@ struct PanelView: View {
     let presence: Presence
     let perform: (PanelAction) -> Void
 
-    @Namespace private var glass
-
     var body: some View {
-        // Separate pieces of glass that melt out of each other, the way Control Center does it.
-        GlassEffectContainer(spacing: BrandTheme.Space.xs) {
-            VStack(spacing: BrandTheme.Space.s) {
-                if presence.isShown {
-                    HeroCard(model: model, presence: presence)
-                        .glassCard("hero", in: glass, juice: model.flavor.rind)
-                        .transition(.juicy)
-                    DevicesCard(model: model)
-                        .glassCard("devices", in: glass)
-                        .transition(.juicy)
+        ZStack {
+            if presence.isShown {
+                VStack(spacing: 0) {
+                    Hero(model: model, presence: presence)
+                    SectionDivider()
+                    Devices(model: model)
+                    SectionDivider()
                     footer
-                        .transition(.juicy)
                 }
+                .glassShell(juice: model.flavor.rind)
+                .animation(MotionTokens.morph, value: model.flavor)
+                .transition(.juicy)
             }
         }
         .frame(width: BrandTheme.Size.panel.width)
@@ -34,19 +31,20 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack {
-            Button("Settings…", systemImage: "gearshape.fill") { perform(.settings) }
+            Button("Settings…") { perform(.settings) }
                 .keyboardShortcut(",")
             Spacer()
-            Button("Quit", systemImage: "power") { perform(.quit) }
+            Button("Quit") { perform(.quit) }
                 .keyboardShortcut("q")
         }
-        .buttonStyle(.glassCapsule)
+        .font(BrandTheme.Typeface.label)
+        .buttonStyle(.footer)
     }
 }
 
 // MARK: - Hero
 
-private struct HeroCard: View {
+private struct Hero: View {
     let model: AppModel
     @Bindable var presence: Presence
 
@@ -77,7 +75,7 @@ private struct HeroCard: View {
             if model.selectedDevice == nil, let snapshot = model.snapshot {
                 DisclosureRow(title: "Details", isExpanded: $presence.showsDetails)
                 if presence.showsDetails {
-                    DetailsGrid(snapshot: snapshot, health: model.health)
+                    Details(readings: snapshot.readings(health: model.health))
                         .padding(BrandTheme.Space.xs)
                         .transition(.opacity)
                 }
@@ -127,38 +125,57 @@ private extension BluetoothDeviceBattery {
     }
 }
 
-private struct DetailsGrid: View {
-    let snapshot: BatterySnapshot
-    let health: BatteryHealth?
+private struct Details: View {
+    let readings: [Reading]
 
     var body: some View {
-        let metrics = snapshot.metrics
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), alignment: .leading, spacing: BrandTheme.Space.s) {
-            if let health {
-                Metric(title: "Maximum Capacity", text: "\(health.maximumCapacity)%", value: Double(health.maximumCapacity))
-            } else if let estimate = metrics.estimatedHealth {
-                Metric(title: "Maximum Capacity", text: "≈ \(estimate)%", value: Double(estimate))
-            }
-            if let cycles = metrics.cycleCount { Metric(title: "Cycle Count", text: "\(cycles)", value: Double(cycles)) }
-            if let watts = metrics.adapterWatts { Metric(title: "Charger", text: "\(watts) W", value: Double(watts)) }
-            if let watts = metrics.batteryWatts { Metric(title: "Battery", text: Self.watts(watts, signed: true), value: watts) }
-            if let watts = metrics.systemWatts { Metric(title: "This Mac", text: Self.watts(watts, signed: false), value: watts) }
-            if let celsius = metrics.temperature {
-                Metric(title: "Temperature", text: Measurement(value: celsius, unit: UnitTemperature.celsius)
-                    .formatted(.measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))),
-                       value: celsius)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: BrandTheme.Space.m), count: 2),
+                  alignment: .leading, spacing: BrandTheme.Space.s) {
+            ForEach(readings, id: \.kind) { reading in
+                let (number, unit) = reading.text
+                Metric(title: reading.kind.title, number: number, unit: unit, value: reading.value)
             }
         }
     }
+}
 
-    private static func watts(_ value: Double, signed: Bool) -> String {
-        value.formatted(.number.precision(.fractionLength(1)).sign(strategy: signed ? .always(includingZero: false) : .automatic)) + " W"
+private extension Reading.Kind {
+    var title: LocalizedStringKey {
+        switch self {
+        case .maximumCapacity: "Maximum Capacity"
+        case .cycleCount: "Cycle Count"
+        case .system: "This Mac"
+        case .temperature: "Temperature"
+        case .charger: "Charger"
+        case .battery: "Battery"
+        }
+    }
+}
+
+private extension Reading {
+    /// Whole numbers only. Neon gives a decimal point the width of a digit, which tears a number apart.
+    var text: (number: String, unit: String) {
+        // Adding zero turns "-0" into "0".
+        let whole = value.rounded() + 0
+        switch kind {
+        case .maximumCapacity: return ((isEstimate ? "≈" : "") + whole.formatted() + "%", "")
+        case .cycleCount: return (whole.formatted(), "")
+        case .system, .charger: return (whole.formatted(), "W")
+        case .battery: return (whole.formatted(.number.sign(strategy: .always(includingZero: false))), "W")
+        case .temperature:
+            let text = Measurement(value: value, unit: UnitTemperature.celsius).formatted(
+                .measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0))).attributed)
+            func part(_ kind: AttributeScopes.FoundationAttributes.MeasurementAttribute.Component) -> String {
+                text.runs.filter { $0.measurement == kind }.map { String(text[$0.range].characters) }.joined()
+            }
+            return (part(.value), part(.unit))
+        }
     }
 }
 
 // MARK: - Devices
 
-private struct DevicesCard: View {
+private struct Devices: View {
     let model: AppModel
     @Namespace private var selection
 
@@ -203,6 +220,8 @@ private struct DevicesCard: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Permanent scroll bars would cover the fruit. Half a row at the end says the same.
+        .scrollIndicators(.never)
         .frame(height: BrandTheme.Size.list(rows: model.devices.count + (model.snapshot == nil ? 0 : 1)))
     }
 }

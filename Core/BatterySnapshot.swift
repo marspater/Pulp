@@ -43,6 +43,33 @@ nonisolated struct BatterySnapshot: Sendable, Equatable {
     var metrics = ChargingMetrics()
 }
 
+// MARK: - Readings
+
+/// One number for the details of the panel.
+nonisolated struct Reading: Equatable {
+    enum Kind { case maximumCapacity, cycleCount, system, temperature, charger, battery }
+    let kind: Kind
+    let value: Double
+    var isEstimate = false
+}
+
+nonisolated extension BatterySnapshot {
+    /// Two per row. On battery, the battery delivers exactly what the Mac uses, so that number is only shown once.
+    func readings(health: BatteryHealth?) -> [Reading] {
+        let capacity = health.map { Reading(kind: .maximumCapacity, value: Double($0.maximumCapacity)) }
+            ?? metrics.estimatedHealth.map { Reading(kind: .maximumCapacity, value: Double($0), isEstimate: true) }
+        let system = metrics.systemWatts ?? (state.isPluggedIn ? nil : metrics.batteryWatts.map(abs))
+        return [
+            capacity,
+            metrics.cycleCount.map { Reading(kind: .cycleCount, value: Double($0)) },
+            system.map { Reading(kind: .system, value: $0) },
+            metrics.temperature.map { Reading(kind: .temperature, value: $0) },
+            state.isPluggedIn ? metrics.adapterWatts.map { Reading(kind: .charger, value: Double($0)) } : nil,
+            state.isPluggedIn ? metrics.batteryWatts.map { Reading(kind: .battery, value: $0) } : nil,
+        ].compactMap(\.self)
+    }
+}
+
 // MARK: - Parsing
 
 nonisolated extension BatterySnapshot {

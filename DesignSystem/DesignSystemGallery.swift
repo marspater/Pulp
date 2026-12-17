@@ -7,33 +7,35 @@ struct DesignSystemGallery: View {
     /// Stands in for a busy wallpaper, here and in the audit. Not a token, because no real screen may use it.
     static let wallpaper = Gradient(colors: [.yellow, .white, .blue, .black, .red, .white, .green])
 
-    @Namespace private var glass
     @Namespace private var selection
     @State private var isExpanded = true
 
     var body: some View {
-        GlassEffectContainer(spacing: BrandTheme.Space.xs) {
-            VStack(spacing: BrandTheme.Space.s) {
-                Group {
-                    rings.glassCard("rings", in: glass, juice: Flavor.tangerine.rind)
-                    type.glassCard("type", in: glass, juice: Flavor.lime.rind)
-                    rows.glassCard("rows", in: glass)
-                }
-                .frame(width: BrandTheme.Size.panel.width)
+        VStack(spacing: BrandTheme.Space.s) {
+            VStack(spacing: 0) {
+                rings
+                type
+                SectionDivider()
+                rows
+                SectionDivider()
                 HStack {
-                    Button("Default", systemImage: "gearshape.fill") {}
-                    Button("Disabled", systemImage: "power") {}.disabled(true)
+                    Button("Default") {}
+                    Spacer()
+                    Button("Disabled") {}.disabled(true)
                 }
-                .buttonStyle(.glassCapsule)
-                Button {} label: {
-                    HStack(spacing: BrandTheme.Space.s) {
-                        CitrusRing(level: 19, flavor: .grapefruit, diameter: BrandTheme.Size.popUpRing)
-                        Text("19% Remaining").font(BrandTheme.Typeface.headline)
-                        Spacer()
-                    }
-                }
-                .buttonStyle(PopUpButtonStyle(isExpanded: true, juice: Flavor.grapefruit.rind))
+                .font(BrandTheme.Typeface.label)
+                .buttonStyle(.footer)
             }
+            .glassShell(juice: Flavor.tangerine.rind)
+            .frame(width: BrandTheme.Size.panel.width)
+            Button {} label: {
+                HStack(spacing: BrandTheme.Space.s) {
+                    CitrusRing(level: 19, flavor: .grapefruit, diameter: BrandTheme.Size.popUpRing)
+                    Text("19% Remaining").font(BrandTheme.Typeface.headline)
+                    Spacer()
+                }
+            }
+            .buttonStyle(PopUpButtonStyle(isExpanded: true, juice: Flavor.grapefruit.rind))
         }
         .padding(BrandTheme.Space.xl)
         .background(Self.wallpaper)
@@ -61,7 +63,11 @@ struct DesignSystemGallery: View {
             .padding(.horizontal, BrandTheme.Space.xs)
             DisclosureRow(title: "Details", isExpanded: $isExpanded)
             if isExpanded {
-                Metric(title: "Cycle Count", text: "297", value: 297).padding(BrandTheme.Space.xs)
+                HStack {
+                    Metric(title: "Cycle Count", number: "297", value: 297)
+                    Metric(title: "Battery", number: "+42", unit: "W", value: 42)
+                }
+                .padding(BrandTheme.Space.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

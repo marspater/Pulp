@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The only place that puts Liquid Glass on screen: glass, then `backing`, then juice, then content.
-/// Side by side in one `GlassEffectContainer`, never glass on glass.
+/// Each window has one piece of glass, and nothing inside it is glass again.
 private struct GlassSurface<S: Shape>: ViewModifier {
     let shape: S
     let juice: Color?
@@ -21,29 +21,27 @@ extension View {
         modifier(GlassSurface(shape: shape, juice: juice))
     }
 
-    /// A card in the panel. Its content sits `Space.xs` from the edge, so that rows are concentric with it.
-    func glassCard(_ id: String, in namespace: Namespace.ID, juice: Color? = nil) -> some View {
-        let shape = RoundedRectangle(cornerRadius: BrandTheme.Radius.card)
+    /// The whole panel. Its content sits `Space.xs` from the edge, so that rows are concentric with it.
+    /// The juice belongs to the fruit at the top and fades out below it.
+    func glassShell(juice: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: BrandTheme.Radius.shell)
         return padding(BrandTheme.Space.xs)
+            .background(alignment: .top) {
+                LinearGradient(colors: [juice.opacity(Flavor.juice), juice.opacity(Flavor.juice), juice.opacity(0)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: BrandTheme.Size.juice)
+            }
             // Content that is still growing must not stick out.
             .clipShape(shape)
-            .glassSurface(in: shape, juice: juice)
-            .glassEffectID(id, in: namespace)
+            .glassSurface(in: shape)
     }
 }
 
-/// A button that floats on its own, next to the cards. `.buttonStyle(.glass)` is not readable enough out there.
-struct GlassCapsuleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(BrandTheme.Typeface.label)
-            .padding(.horizontal, BrandTheme.Space.s)
-            .frame(height: BrandTheme.Size.compactRow)
-            .pointerFeedback(in: .capsule, isPressed: configuration.isPressed)
-            .glassSurface(in: .capsule)
+/// Between the sections of the shell.
+struct SectionDivider: View {
+    var body: some View {
+        Divider()
+            .padding(.horizontal, BrandTheme.Space.xs)
+            .padding(.vertical, BrandTheme.Space.xs)
     }
-}
-
-extension ButtonStyle where Self == GlassCapsuleButtonStyle {
-    static var glassCapsule: GlassCapsuleButtonStyle { .init() }
 }

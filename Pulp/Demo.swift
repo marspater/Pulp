@@ -36,6 +36,13 @@ enum Demo {
                 return
             }
             if mode == "audit" {
+                // One more than the list shows before it starts to scroll.
+                model.apply(model.devices + [
+                    BluetoothDeviceBattery(id: "3", name: "Magic Keyboard", kind: .keyboard, main: 88),
+                    BluetoothDeviceBattery(id: "4", name: "Magic Trackpad", kind: .trackpad, main: 46),
+                    BluetoothDeviceBattery(id: "5", name: "DualSense", kind: .gamepad, main: 31),
+                    BluetoothDeviceBattery(id: "6", name: "Speaker", kind: .speaker),
+                ])
                 await audit(model: model, statusItem: statusItem, popUp: popUp, story: story)
                 NSApp.terminate(nil)
             }
@@ -92,7 +99,10 @@ enum Demo {
                 model.apply(story[[1, 0, 2][index]])
                 statusItem.open(showingDetails: true)
                 await hold("panel-\(look)-\(background)", size: BrandTheme.Size.panel, colors)
+                model.selectedDeviceID = "1"
+                await hold("device-\(look)-\(background)", size: BrandTheme.Size.panel, colors)
                 statusItem.close()
+                model.selectedDeviceID = nil
                 try? await Task.sleep(for: .seconds(0.5))
                 popUp.show([.unplugged, .pluggedIn, .low(19)][index])
                 await hold("popup-\(look)-\(background)", size: BrandTheme.Size.popUp, colors)
@@ -106,7 +116,7 @@ enum Demo {
         let plugged = state.isPluggedIn
         return BatterySnapshot(level: level, state: state, minutesRemaining: minutes, metrics: ChargingMetrics(
             adapterWatts: plugged ? 65 : nil, batteryWatts: plugged ? 42.4 : -9.8, systemWatts: 9.8,
-            cycleCount: 297, estimatedHealth: 97))
+            cycleCount: 297, estimatedHealth: 97, temperature: 28))
     }
 }
 #endif

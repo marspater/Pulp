@@ -13,26 +13,28 @@ nonisolated enum BrandTheme {
     }
 
     enum Radius {
-        static let card: CGFloat = 24
-        /// Shares its centre with the corner of the card, because rows sit `Space.xs` inside it.
-        static let row = card - Space.xs
+        static let shell: CGFloat = 28
+        /// Shares its centre with the corner of the shell, because rows sit `Space.xs` inside it.
+        static let row = shell - Space.xs
     }
 
     enum Size {
-        static let panel = CGSize(width: 320, height: 640)
+        static let panel = CGSize(width: 320, height: 700)
         static let popUp = CGSize(width: 352, height: 88)
         static let settings = CGSize(width: 460, height: 400)
         static let row: CGFloat = 40
         static let compactRow: CGFloat = 32
         static let icon: CGFloat = 24
-        static let heroRing: CGFloat = 112
+        /// Where the tint of the panel has faded out.
+        static let juice: CGFloat = 220
+        static let heroRing: CGFloat = 120
         static let popUpRing: CGFloat = 64
         static let rowRing: CGFloat = 20
 
-        /// Height of a list that starts to scroll after `limit` rows.
+        /// Height of a list that starts to scroll after `limit` rows. Half of the next row shows that there is more.
         static func list(rows: Int, limit: Int = 6) -> CGFloat {
-            let rows = CGFloat(min(rows, limit))
-            return max(rows * row + (rows - 1) * Space.xxs, 0)
+            let full = CGFloat(min(rows, limit))
+            return max(full * (row + Space.xxs) - Space.xxs, 0) + (rows > limit ? Space.xxs + row / 2 : 0)
         }
     }
 

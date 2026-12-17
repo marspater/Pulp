@@ -6,7 +6,7 @@ struct PopUpView: View {
     let onClick: () -> Void
 
     var body: some View {
-        GlassEffectContainer {
+        ZStack {
             if state.isShown {
                 Button(action: onClick) { content }
                     .buttonStyle(PopUpButtonStyle(isExpanded: state.isExpanded, juice: flavor.rind))

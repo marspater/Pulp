@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// Anything clickable inside a card: a full-width row that lights up under the pointer.
+/// Anything clickable inside the shell: a row that lights up under the pointer.
 struct RowButtonStyle: ButtonStyle {
     var height = BrandTheme.Size.row
+    var fillsWidth = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.horizontal, BrandTheme.Space.xs)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
             .frame(height: height)
             .pointerFeedback(in: .rect(cornerRadius: BrandTheme.Radius.row), isPressed: configuration.isPressed)
     }
@@ -16,6 +17,8 @@ struct RowButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == RowButtonStyle {
     static var row: RowButtonStyle { .init() }
     static var compactRow: RowButtonStyle { .init(height: BrandTheme.Size.compactRow) }
+    /// As wide as its label, for actions side by side.
+    static var footer: RowButtonStyle { .init(height: BrandTheme.Size.compactRow, fillsWidth: false) }
 }
 
 /// Symbol, text and whatever belongs on the right.
@@ -53,7 +56,8 @@ struct DeviceRow: View {
                 if let level {
                     Text("\(level)%")
                         .number(.row)
-                        .foregroundStyle(.textSecondary)
+                        // Secondary text gets too faint on the selection.
+                        .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.textSecondary))
                         .contentTransition(.numericText(value: Double(level)))
                     CitrusRing(level: level, flavor: flavor, diameter: BrandTheme.Size.rowRing)
                 }
@@ -71,7 +75,7 @@ struct DeviceRow: View {
     }
 }
 
-/// Opens and closes more of the card it is in.
+/// Opens and closes more of the section it is in.
 struct DisclosureRow: View {
     let title: LocalizedStringKey
     @Binding var isExpanded: Bool

@@ -42,8 +42,8 @@ To see the battery events without touching a cable, run a debug build with `-dem
 
 | Folder | Contents |
 |---|---|
-| `Core` | Immutable readings, the parsers that make them, the `PowerMonitor` actor and the alert rules. No interface, so the tests run without launching the app. |
-| `Pulp` | `AppModel`, the Bluetooth monitor, notifications and settings. |
+| `Core` | `AppModel`, settings, the words, the alert rules, immutable readings with the parsers that make them, and the two monitors that talk to the hardware. No interface, so the tests run without launching the app. |
+| `Pulp` | The app delegate, notifications and the demo. |
 | `Pulp/Windows` | The status item, its panel and the pop-up. |
 | `Pulp/Views` | What is inside those windows. |
 | `DesignSystem` | Tokens (`BrandTheme`, `ColorToken`, `Flavor`, `MotionTokens`), components, the Metal shader that draws the fruit, the font for numbers, and a gallery of them. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |

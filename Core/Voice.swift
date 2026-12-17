@@ -135,7 +135,7 @@ nonisolated struct Voice: Equatable {
         if isSerious {
             return switch event {
             case .pluggedIn, .unplugged: snapshot.map { summary($0) } ?? AttributedString(localized: "Calculating…")
-            case .low: AttributedString(localized: "Time to grab the cable!")
+            case .low: AttributedString(localized: "Connect your Mac to power.")
             case .chargeLimit: AttributedString(localized: "Consider unplugging to preserve battery health.")
             case .full: AttributedString(localized: "Your battery is fully charged.")
             case .overheating: AttributedString(localized: "High temperatures can deplete your battery more quickly and cause long-term damage.")

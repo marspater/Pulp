@@ -18,7 +18,7 @@ nonisolated extension EnvironmentValues {
 
 /// Every colour that isn't fruit. Primary text is the system's `.primary`.
 nonisolated struct ColorToken: ShapeStyle {
-    fileprivate enum Role { case textSecondary, textError, backing, rowHover, rowSelection }
+    fileprivate enum Role { case textSecondary, textError, backing, hoverFill, rowSelection }
     fileprivate let role: Role
 
     func resolve(in environment: EnvironmentValues) -> Color {
@@ -30,7 +30,7 @@ nonisolated struct ColorToken: ShapeStyle {
         case .textError: Color(hex: isDark ? 0xFF8A9B : 0xC4123A)
         case .backing: (isDark ? Color.black : .white)
             .opacity(accommodations.reducesTransparency ? 1 : contrast ? 0.85 : isDark ? 0.7 : 0.35)
-        case .rowHover: Color.primary.opacity(contrast ? 0.16 : 0.07)
+        case .hoverFill: Color.primary.opacity(contrast ? 0.16 : 0.07)
         case .rowSelection: Color.primary.opacity(contrast ? 0.24 : 0.12)
         }
     }
@@ -43,7 +43,7 @@ nonisolated extension ShapeStyle where Self == ColorToken {
     /// Between glass and content. Apps can't read the Liquid Glass slider, so this keeps text readable at its
     /// clearest setting. `ContrastTests` holds the result to 4.5:1.
     static var backing: ColorToken { .init(role: .backing) }
-    static var rowHover: ColorToken { .init(role: .rowHover) }
+    static var hoverFill: ColorToken { .init(role: .hoverFill) }
     static var rowSelection: ColorToken { .init(role: .rowSelection) }
 }
 

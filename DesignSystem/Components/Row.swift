@@ -5,31 +5,11 @@ struct RowButtonStyle: ButtonStyle {
     var height = BrandTheme.Size.row
 
     func makeBody(configuration: Configuration) -> some View {
-        Row(configuration: configuration, height: height)
-    }
-
-    private struct Row: View {
-        @Environment(\.isEnabled) private var isEnabled
-        @State private var isHovered = false
-        let configuration: Configuration
-        let height: CGFloat
-
-        var body: some View {
-            let shape = RoundedRectangle(cornerRadius: BrandTheme.Radius.row)
-            configuration.label
-                .padding(.horizontal, BrandTheme.Space.xs)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: height)
-                .background {
-                    if isEnabled, isHovered { shape.fill(.rowHover) }
-                }
-                .contentShape([.interaction, .focusEffect], shape)
-                .scaleEffect(configuration.isPressed && !MotionTokens.isReduced ? 0.97 : 1)
-                .opacity(isEnabled ? 1 : BrandTheme.disabledOpacity)
-                .onHover { isHovered = $0 }
-                .animation(MotionTokens.touch, value: isHovered)
-                .animation(MotionTokens.touch, value: configuration.isPressed)
-        }
+        configuration.label
+            .padding(.horizontal, BrandTheme.Space.xs)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: height)
+            .pointerFeedback(in: .rect(cornerRadius: BrandTheme.Radius.row), isPressed: configuration.isPressed)
     }
 }
 

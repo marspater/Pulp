@@ -11,7 +11,7 @@ struct PopUpButtonStyle: ButtonStyle {
             .padding(BrandTheme.Space.s)
             .padding(.trailing, isExpanded ? BrandTheme.Space.s : 0)
             .frame(width: isExpanded ? size.width : size.height, height: size.height)
-            .contentShape([.interaction, .focusEffect], .capsule)
-            .glassSurface(in: .capsule, juice: juice, isInteractive: true)
+            .pointerFeedback(in: .capsule, isPressed: configuration.isPressed)
+            .glassSurface(in: .capsule, juice: juice)
     }
 }

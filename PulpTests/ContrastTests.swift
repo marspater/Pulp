@@ -39,7 +39,7 @@ struct ContrastTests {
     func textOnRows(look: Look) {
         var surface = paint(ColorToken.backing, over: SIMD3(repeating: look.glass), in: look)
         surface = paint(ColorToken.rowSelection, over: surface, in: look)
-        surface = paint(ColorToken.rowHover, over: surface, in: look)
+        surface = paint(ColorToken.hoverFill, over: surface, in: look)
         #expect(contrast(of: Color.primary, on: surface, in: look) >= 4.5)
         #expect(contrast(of: ColorToken.textSecondary, on: surface, in: look) >= 4.5)
     }

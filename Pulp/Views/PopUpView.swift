@@ -51,6 +51,7 @@ struct PopUpView: View {
                 .font(BrandTheme.Typeface.symbol)
                 .foregroundStyle(Flavor.strawberry.rind.gradient)
                 .frame(width: BrandTheme.Size.popUpRing, height: BrandTheme.Size.popUpRing)
+                .accessibilityHidden(true)
         } else {
             CitrusRing(level: level, flavor: flavor, isCharging: state.event == .pluggedIn,
                        diameter: BrandTheme.Size.popUpRing)

@@ -52,8 +52,7 @@ struct PopUpView: View {
                 .frame(width: BrandTheme.Size.popUpRing, height: BrandTheme.Size.popUpRing)
                 .accessibilityHidden(true)
         } else {
-            CitrusRing(level: level, flavor: flavor, isCharging: state.event == .pluggedIn,
-                       diameter: BrandTheme.Size.popUpRing)
+            CitrusRing(level: level, flavor: flavor, diameter: BrandTheme.Size.popUpRing)
         }
     }
 

@@ -11,6 +11,8 @@ enum MotionTokens {
     static var morph: Animation { resolve(.spring(duration: 0.4, bounce: 0.2)) }
     /// The juice level. Slow enough to look like liquid.
     static var pour: Animation { resolve(.spring(duration: 0.9, bounce: 0.22)) }
+    /// Light running through the fruit, once per change.
+    static var sweep: Animation { resolve(.easeOut(duration: 0.95)) }
     /// Hover and press.
     static var touch: Animation { resolve(.snappy(duration: 0.18)) }
 

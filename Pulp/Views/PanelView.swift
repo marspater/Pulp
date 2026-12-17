@@ -51,10 +51,10 @@ private struct Hero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: BrandTheme.Space.m) {
-                CitrusRing(level: level, flavor: model.flavor,
-                           isCharging: model.selectedDevice == nil && model.snapshot?.state == .charging,
-                           diameter: BrandTheme.Size.heroRing)
-                    .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)
+                SweepReader(flavor: model.flavor) {
+                    CitrusRing(level: level, sweep: $0, diameter: BrandTheme.Size.heroRing)
+                }
+                .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(level.map { "\($0)%" } ?? "–")
                         .number(.hero)

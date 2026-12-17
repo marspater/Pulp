@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = statusItem
+        Task { try? await Citrus.prepare() }
         model.onEvent = { [weak self] in self?.announce($0) }
         let workspace = NSWorkspace.shared.notificationCenter
         Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidSleep) { displayWentToSleep() } }

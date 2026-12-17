@@ -45,7 +45,7 @@ struct DesignSystemGallery: View {
     private var rings: some View {
         HStack(spacing: BrandTheme.Space.xs) {
             ForEach(Array(zip(Flavor.allCases, [64, 80, 35, 9])), id: \.0) { flavor, level in
-                CitrusRing(level: level, flavor: flavor, isCharging: flavor == .lime, diameter: BrandTheme.Size.popUpRing)
+                CitrusRing(level: level, flavor: flavor, diameter: BrandTheme.Size.popUpRing)
             }
         }
         .padding(BrandTheme.Space.xs)

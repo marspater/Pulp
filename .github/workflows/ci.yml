@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      # Empty until the secret exists, and always empty for pull requests from forks. Then SonarQube is skipped.
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # SonarQube needs the history to tell new code from old.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build without a single warning
+        run: >-
+          xcodebuild build -project Pulp.xcodeproj -scheme Pulp -configuration Release
+          -destination generic/platform=macOS -derivedDataPath build
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+
+      # GitHub's Macs still run macOS 27.0 and refuse to start anything made for 27.3. The tests are not that picky.
+      - name: Test
+        run: >-
+          xcodebuild test -project Pulp.xcodeproj -scheme Pulp -destination platform=macOS,arch=arm64
+          -derivedDataPath build -resultBundlePath build/tests.xcresult -enableCodeCoverage YES
+          MACOSX_DEPLOYMENT_TARGET=27.0
+
+      - name: Convert the coverage for SonarQube
+        if: env.SONAR_TOKEN != ''
+        run: xcrun xccov view --archive --json build/tests.xcresult | python3 Tools/coverage.py > build/coverage.xml
+
+      - name: SonarQube
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0

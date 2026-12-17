@@ -1,0 +1,8 @@
+---
+# Codacy, https://app.codacy.com. It scans on its own servers after every push, so CI has nothing to do with it.
+exclude_paths:
+  - "DesignSystem/Fonts/**"
+  - "Pulp/Localizable.xcstrings"
+  - "Pulp.xcodeproj/**"
+  # Prose. Nobody needs to hear that a sentence is longer than 80 characters.
+  - "**/*.md"

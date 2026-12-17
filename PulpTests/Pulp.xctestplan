@@ -1,0 +1,23 @@
+{
+  "configurations": [
+    {
+      "id": "FBA47E27-F61D-4327-B12C-0A66C1C4B4C4",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "testExecutionOrdering": "random"
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Pulp.xcodeproj",
+        "identifier": "440A1E5A30D376E800620BF7",
+        "name": "PulpTests"
+      }
+    }
+  ],
+  "version": 1
+}

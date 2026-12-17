@@ -72,11 +72,13 @@ struct PopUpView: View {
     }
 
     private var flavor: Flavor {
-        switch state.event {
-        case .pluggedIn: state.isRevealed ? .lime : model.batteryFlavor
-        case .unplugged: state.isRevealed ? model.batteryFlavor : .lime
+        // A pop-up that was already open shows the last event's fruit. Going back to an even older one would only flicker.
+        let isRevealed = state.isRevealed || state.count > 1
+        return switch state.event {
+        case .pluggedIn: isRevealed ? .lime : model.batteryFlavor
+        case .unplugged: isRevealed ? model.batteryFlavor : .lime
         case .full, .chargeLimit: .lime
-        case .low, .deviceLow: state.isRevealed ? .grapefruit : .tangerine
+        case .low, .deviceLow: isRevealed ? .grapefruit : .tangerine
         case .overheating: .grapefruit
         }
     }

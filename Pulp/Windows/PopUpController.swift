@@ -32,6 +32,7 @@ final class PopUpController {
             // Already on screen: change in place instead of starting over.
             state = current
             withAnimation(MotionTokens.morph) { state.event = event }
+            state.isRevealed = false
             state.count += 1
         } else {
             guard let frame = frame() else { return }
@@ -47,7 +48,10 @@ final class PopUpController {
         timeline = Task {
             do {
                 withAnimation(MotionTokens.arrive) { state.isShown = true }
-                if !state.isExpanded {
+                if state.isExpanded {
+                    // Long enough for the fruit to fill up, in case it is about to drain.
+                    try await pause(.milliseconds(600))
+                } else {
                     try await pause(.milliseconds(320))
                     if state.count == 0 { state.count = 1 }
                     withAnimation(MotionTokens.arrive) { state.isExpanded = true }

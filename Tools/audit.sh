@@ -6,6 +6,8 @@
 set -eu
 cd "${0:h}/.."
 tint=${1:-0} out=build/audit/$tint
+# This ends up in an rm -rf, so it had better be a number.
+[[ $tint == (0|1|0.<->) ]] || { echo "The tint is a number from 0 to 1, like 0.5. Not '$tint'."; exit 64; }
 xcodebuild -quiet -project Pulp.xcodeproj -scheme Pulp -configuration Debug -derivedDataPath build/audit/derived \
   PRODUCT_BUNDLE_IDENTIFIER=com.marspater.pulp.audit build
 swiftc -O Tools/contrast.swift -o build/audit/contrast

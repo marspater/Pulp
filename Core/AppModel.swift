@@ -81,7 +81,8 @@ final class AppModel {
     /// Runs while the panel is open. The caller's task is cancelled when it closes.
     func refreshWhileVisible() async {
         peripherals?.refresh()
-        health = await power.officialHealth()
+        // On its own, so that the live numbers never wait for a report.
+        Task { health = await power.officialHealth() }
         while !Task.isCancelled {
             await refresh()
             try? await Task.sleep(for: .seconds(3), tolerance: .seconds(1))

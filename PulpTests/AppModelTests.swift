@@ -3,7 +3,9 @@ import Testing
 
 @MainActor
 struct AppModelTests {
-    private let model = AppModel(settings: AppSettings(defaults: .empty()))
+    private let model: AppModel
+
+    init() throws { model = AppModel(settings: AppSettings(defaults: try .empty())) }
 
     private func mouse(_ level: Int?) -> BluetoothDeviceBattery { .init(id: "mouse", name: "Magic Mouse", kind: .mouse, main: level) }
 

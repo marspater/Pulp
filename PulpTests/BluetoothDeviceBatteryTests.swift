@@ -54,6 +54,17 @@ struct BluetoothDeviceBatteryTests {
         #expect(Device.devices(profilerJSON: Data("nonsense".utf8)).isEmpty)
     }
 
+    /// Nobody promised that the report stays the way it is. A strange level may disappear, but never the device.
+    @Test(arguments: ["72", "null", #""""#, #""Full""#, #""101%""#, #"["72%"]"#])
+    func strangeLevelsInTheReportAreIgnored(level: String) {
+        let json = """
+        {"SPBluetoothDataType": [{"device_connected": [
+            {"AirPods": {"device_address": "AA:BB:CC:00:11:22", "device_batteryLevelLeft": \(level), "device_batteryLevelRight": "80%"}},
+            {"Nameless": {"device_batteryLevelMain": "50%"}}]}, {"device_connected": "none"}, {}]}
+        """
+        #expect(Device.devices(profilerJSON: Data(json.utf8)) == [Device(id: "aa-bb-cc-00-11-22", name: "AirPods", right: 80)])
+    }
+
     @Test func liveLevelsBeatAnOldReport() {
         let old = [Device(id: "m", name: "Magic Mouse", main: 60), Device(id: "g", name: "Gaming Mouse", main: 60),
                    Device(id: "s", name: "Speaker", main: 60)]

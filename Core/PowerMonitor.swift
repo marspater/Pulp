@@ -39,17 +39,37 @@ actor PowerMonitor {
 
 /// Apple's command line report, for the few figures that no public API has.
 nonisolated enum SystemProfiler {
+    /// It takes a tenth of a second. After ten, it isn't thinking, it's stuck.
     static func report(_ type: String) async -> Data? {
+        await output(of: "/usr/sbin/system_profiler", [type, "-json"], within: .seconds(10))
+    }
+
+    /// Everything or nothing: half a report would look like a device without a battery.
+    static func output(of tool: String, _ arguments: [String], within limit: Duration) async -> Data? {
         let process = Process()
         let pipe = Pipe()
-        process.executableURL = URL(filePath: "/usr/sbin/system_profiler")
-        process.arguments = [type, "-json"]
+        process.executableURL = URL(filePath: tool)
+        process.arguments = arguments
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
         do { try process.run() } catch { return nil }
-        var data = Data()
-        do { for try await byte in pipe.fileHandleForReading.bytes { data.append(byte) } } catch { return nil }
-        return data
+        return await withTaskGroup(of: Data?.self) { group in
+            group.addTask {
+                var data = Data()
+                do { for try await byte in pipe.fileHandleForReading.bytes { data.append(byte) } } catch { return nil }
+                return data
+            }
+            group.addTask {
+                try? await Task.sleep(for: limit)
+                return nil
+            }
+            // Whoever is first stops the other: the report its clock, the clock its report, helpers included.
+            defer {
+                group.cancelAll()
+                process.terminate()
+            }
+            return await group.next() ?? nil
+        }
     }
 }
 

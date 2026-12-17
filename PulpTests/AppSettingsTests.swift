@@ -3,8 +3,8 @@ import Testing
 
 @MainActor
 struct AppSettingsTests {
-    @Test func theFirstLaunchAsksForNothing() {
-        let settings = AppSettings(defaults: .empty())
+    @Test func theFirstLaunchAsksForNothing() throws {
+        let settings = AppSettings(defaults: try .empty())
         // Turning this on makes macOS ask for Bluetooth access.
         #expect(!settings.showsDevices)
         #expect(settings.showsPopUp && settings.sendsNotifications && settings.playsSounds)
@@ -12,8 +12,8 @@ struct AppSettingsTests {
         #expect(settings.menuBarStyle == .percentage && settings.popUpPosition == .top)
     }
 
-    @Test func everythingSurvivesARestart() {
-        let defaults = UserDefaults.empty()
+    @Test func everythingSurvivesARestart() throws {
+        let defaults = try UserDefaults.empty()
         let before = AppSettings(defaults: defaults)
         before.menuBarStyle = .hidden
         before.popUpPosition = .bottomRight
@@ -35,8 +35,8 @@ struct AppSettingsTests {
         #expect(after.rules == before.rules)
     }
 
-    @Test func nonsenseFallsBackToTheDefault() {
-        let defaults = UserDefaults.empty()
+    @Test func nonsenseFallsBackToTheDefault() throws {
+        let defaults = try UserDefaults.empty()
         defaults.set("durian", forKey: "menuBarStyle")
         defaults.set("under the desk", forKey: "popUpPosition")
         defaults.set("a lot", forKey: "lowThreshold")
@@ -50,7 +50,7 @@ struct AppSettingsTests {
 extension UserDefaults {
     /// Never the real ones. The tests would change somebody's settings, and that somebody is us.
     /// With a path as its name, a suite lives in that file, and the temporary folder cleans up after itself.
-    static func empty() -> UserDefaults {
-        UserDefaults(suiteName: URL.temporaryDirectory.appending(path: "PulpTests-\(UUID().uuidString)").path)!
+    static func empty() throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: URL.temporaryDirectory.appending(path: "PulpTests-\(UUID().uuidString)").path))
     }
 }

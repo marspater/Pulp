@@ -82,6 +82,9 @@ struct BatterySnapshotTests {
             "BatteryData": ["NominalChargeCapacity": 4478, "DesignCapacity": 0],
         ]
         #expect(ChargingMetrics(registry: corrupt) == ChargingMetrics())
+        // The registry counts in hundredths of a degree.
+        #expect(ChargingMetrics(registry: ["Temperature": 3021]) == ChargingMetrics(temperature: 30.21))
+        #expect(ChargingMetrics(registry: ["Temperature": "warm"]) == ChargingMetrics())
         #expect(throws: PowerMonitorError.malformed("Current Capacity")) { try parse(["Current Capacity": "?"]) }
         #expect(throws: PowerMonitorError.malformed("Max Capacity")) { try parse(["Max Capacity": 0]) }
         #expect(try parse(["Current Capacity": 140]).level == 100)
@@ -99,6 +102,9 @@ struct BatterySnapshotTests {
         #expect(BatteryHealth(profilerJSON: Data(json.utf8)) == BatteryHealth(maximumCapacity: 98))
         #expect(BatteryHealth(profilerJSON: Data("{}".utf8)) == nil)
         #expect(BatteryHealth(profilerJSON: Data()) == nil)
+        for nonsense in [#""0%""#, #""101%""#, #""Good""#, "98", "null"] {
+            #expect(BatteryHealth(profilerJSON: Data(json.replacing(#""98%""#, with: nonsense).utf8)) == nil)
+        }
     }
 
     @Test func readingsOnBatteryShowTheLoadOnce() {

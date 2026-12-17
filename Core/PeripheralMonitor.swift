@@ -18,6 +18,7 @@ final class PeripheralMonitor: NSObject {
     private var connectObserver: IOBluetoothUserNotification?
     private var disconnectObservers: [String: IOBluetoothUserNotification] = [:]
     private var slowRefresh: Task<Void, Never>?
+    private var reportLookup: Task<Void, Never>?
 
     init(onChange: @escaping ([BluetoothDeviceBattery]) -> Void) {
         self.onChange = onChange
@@ -54,9 +55,10 @@ final class PeripheralMonitor: NSObject {
             for level in levels where !level.isNotifying { peripheral.readValue(for: level) }
         }
         update()
-        // Only headphones need the report, so nothing is launched without them.
-        guard central?.state == .poweredOn, hasAudio(connectedDevices) else { return }
-        Task {
+        // Only headphones need the report, so nothing is launched without them, and never two at once.
+        guard reportLookup == nil, central?.state == .poweredOn, hasAudio(connectedDevices) else { return }
+        reportLookup = Task {
+            defer { reportLookup = nil }
             guard let report = await SystemProfiler.report("SPBluetoothDataType") else { return }
             profiled = BluetoothDeviceBattery.devices(profilerJSON: report)
             update()

@@ -68,7 +68,7 @@ nonisolated enum SystemProfiler {
                 group.cancelAll()
                 process.terminate()
             }
-            return await group.next() ?? nil
+            return await group.next().flatMap(\.self)
         }
     }
 }

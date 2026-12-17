@@ -54,8 +54,7 @@ struct DeviceRow: View {
         Button(action: action) {
             RowLabel(title: Text(name), symbol: symbol) {
                 if let level {
-                    Text("\(level)%")
-                        .number(.row)
+                    Text(level.percent, number: .row)
                         // Secondary text gets too faint on the selection.
                         .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.textSecondary))
                         .contentTransition(.numericText(value: Double(level)))

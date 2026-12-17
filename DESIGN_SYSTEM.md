@@ -20,7 +20,7 @@ The idea: the battery level is the light behind a slice of fruit. Charged cells 
 | `BrandTheme.Space` | `xxs` 4, `xs` 8, `s` 12, `m` 16, `l` 24, `xl` 32 | `xxs` between rows, `xs` from the edge of the shell, `s` and `m` between things that belong together, `xl` around the panel for the shadow of the glass |
 | `BrandTheme.Radius` | `shell` 28, `row` = `shell` − `xs` | Nested corners share a centre: inner radius = outer radius − padding |
 | `BrandTheme.Size` | panel, pop-up, rows, rings, icon | Anything with a fixed size, so that windows and lists can calculate theirs |
-| `Number` | `hero` 52, `level` 22, `value` 16, `row` 13 | Numbers on their own, in Monaspace Neon: `Text("64%").number(.hero)` |
+| `Number` | `hero` 52, `level` 22, `value` 16, `row` 13 | Numbers on their own, in Monaspace Neon: `Text(level.percent, number: .hero)` |
 | `BrandTheme.Typeface` | `headline`, `label`, `detail`, `caption`, `symbol`, `wordmark` | Words and units, in SF Pro. `wordmark` is SF Rounded and only for "Pulp" in About |
 | `ColorToken` | `.textSecondary`, `.textError`, `.backing`, `.hoverFill`, `.rowSelection` | Each resolves for light, dark, Increase Contrast and Reduce Transparency. Primary text is `.primary` |
 | `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode, low or too hot |
@@ -32,7 +32,7 @@ Need a value that isn't here? Add it to the token file, not to the screen.
 
 - Neon has no optical sizes, so every size in `Number` has its own tracking. It gets too dense below 13 points.
 - Whole numbers only. A decimal point is as wide as a digit and tears the number apart.
-- Units are words: SF Pro, next to the number, on the same baseline. `%` belongs to the number.
+- Units are words: SF Pro, next to the number, on the same baseline. `%` belongs to the number, and `Int.percent` knows where: "64%", "64 %" in German, "%64" in Turkish.
 - No Thin or Light. Glass eats thin strokes.
 - Monaspace Neon is bundled as a variable font, under the OFL. It isn't installed or registered, so no other app sees it.
 
@@ -111,7 +111,7 @@ Pulp has two voices, and both are in `Core/Voice.swift`. The groovy one is the d
 | `.padding(BrandTheme.Space.xs)` | `.padding(10)` |
 | `Button(action:) { … }.buttonStyle(.row)` | `.onTapGesture { … }` |
 | `.glassShell(juice:)` | `.glassEffect()` in a screen |
-| `Text("64%").number(.value)` | `.font(.custom("Monaspace Neon", size: 16))` |
+| `Text(level.percent, number: .value)` | `Text("\(level)%").font(.custom("Monaspace Neon", size: 16))` |
 | `withAnimation(MotionTokens.morph)` | `withAnimation(.spring)` |
 
 ## Checking a change

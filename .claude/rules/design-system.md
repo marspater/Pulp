@@ -35,7 +35,8 @@ Read `DESIGN_SYSTEM.md` before changing anything people can see. These rules are
 
 ## Any text
 - Words about a battery go into `Core/Voice.swift`, in both voices. A joke needs `.plainly(…)` where it replaces a label, and must pass `VoiceTests`.
-- Numbers on their own use `.number(…)`, words and units `BrandTheme.Typeface`. Whole numbers only, nothing thin.
+- Numbers on their own use `Text(_, number:)`, words and units `BrandTheme.Typeface`. Whole numbers only, nothing thin.
+- Percentages come from `Int.percent`, never from a typed `%`. Not every language writes 64%.
 - Title Case for controls, sentence case with a full stop for messages, `…` instead of three dots.
 - Errors say what happened and what to do.
 - Every icon-only button has an accessibility label, every decorative image is hidden from VoiceOver.

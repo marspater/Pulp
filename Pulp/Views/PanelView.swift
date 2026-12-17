@@ -61,8 +61,7 @@ private struct Hero: View {
                 .transition(.opacity)
                 .reacts(reaction, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(level.map { "\($0)%" } ?? "–")
-                        .number(.hero)
+                    Text(level?.percent ?? "–", number: .hero)
                         .contentTransition(.numericText(value: Double(level ?? 0)))
                     headline
                         .font(BrandTheme.Typeface.headline)
@@ -156,7 +155,7 @@ private extension Reading {
         // Adding zero turns "-0" into "0". Maths teachers may look away now.
         let whole = value.rounded() + 0
         switch kind {
-        case .maximumCapacity: return ((isEstimate ? "≈" : "") + whole.formatted() + "%", "")
+        case .maximumCapacity: return ((isEstimate ? "≈" : "") + Int(whole).percent, "")
         case .cycleCount: return (whole.formatted(), "")
         case .system, .charger: return (whole.formatted(), watt)
         case .battery: return (whole.formatted(.number.sign(strategy: .always(includingZero: false))), watt)

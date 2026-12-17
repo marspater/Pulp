@@ -44,7 +44,7 @@ struct VoiceTests {
     @Test(arguments: events, states)
     func popUpFits(event: PowerEvent, state: PowerSourceState) throws {
         let snapshot = Self.snapshot(state), title = voice.title(event, snapshot)
-        let number = event == .overheating ? nil : "\(event.level ?? snapshot.level)%"
+        let number = event == .overheating ? nil : (event.level ?? snapshot.level).percent
         var space = BrandTheme.Size.popUp.width - 4 * BrandTheme.Space.s - BrandTheme.Size.popUpRing
         if let number, !title.contains(number) {
             let font = try #require(Neon.font(size: 22, weight: 600)) as NSFont

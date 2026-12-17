@@ -11,15 +11,22 @@ struct Number {
 
     let font: Font
     let tracking: CGFloat
+    /// Neon has one width for everything, even for the space in "64 %". It looked like a digit had left.
+    let spaceFont: Font
 
     private init(size: CGFloat, weight: Int, tracking: CGFloat) {
+        spaceFont = .system(size: size)
         font = Neon.font(size: size, weight: weight).map(Font.init) ?? .system(size: size, weight: .semibold).monospacedDigit()
         self.tracking = tracking * size
     }
 }
 
 extension Text {
-    func number(_ number: Number) -> Text { font(number.font).tracking(number.tracking) }
+    init(_ string: String, number: Number) {
+        var text = AttributedString(string)
+        if let space = text.range(of: "\u{202F}") { text[space].font = number.spaceFont }
+        self = Text(text).font(number.font).tracking(number.tracking)
+    }
 }
 
 /// The variable font in the bundle. It isn't installed or registered, so only Pulp sees it.

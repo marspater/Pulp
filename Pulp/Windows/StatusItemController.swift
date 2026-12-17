@@ -136,7 +136,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         item.isVisible = style != .hidden
         item.button?.image = glyph?.image()
             ?? NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil)
-        item.button?.setAccessibilityValue(glyph.map { "\($0.level)%" })
+        item.button?.setAccessibilityValue(glyph?.level.percent)
     }
 
     private static func glyph(for model: AppModel) -> MenuBarGlyph? {

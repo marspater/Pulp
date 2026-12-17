@@ -47,8 +47,8 @@ struct DesignSystemGallery: View {
     private var type: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                Text("64%").number(.hero)
-                Text("100%").number(.level)
+                Text("64%", number: .hero)
+                Text("100%", number: .level)
                 Text("Headline").font(BrandTheme.Typeface.headline)
                 Text("Detail at 6:02 AM.").font(BrandTheme.Typeface.detail)
                 Text("Caption").font(BrandTheme.Typeface.caption).foregroundStyle(.textSecondary)
@@ -91,7 +91,7 @@ struct PopUpStage: View {
                     Text("Calculating…").font(BrandTheme.Typeface.caption).foregroundStyle(.textSecondary)
                 }
                 Spacer()
-                Text("64%").number(.level)
+                Text("64%", number: .level)
             }
         }
         .buttonStyle(PopUpButtonStyle(isExpanded: true, sweep: sweep))

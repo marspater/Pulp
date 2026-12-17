@@ -86,7 +86,7 @@ private struct AlertSettings: View {
     private func threshold(_ title: LocalizedStringKey, _ value: Binding<Int>, _ options: [Int]) -> some View {
         Picker(title, selection: value) {
             Text("Disabled").tag(0)
-            ForEach(options, id: \.self) { Text("\($0)%").tag($0) }
+            ForEach(options, id: \.self) { Text($0.percent).tag($0) }
         }
     }
 }

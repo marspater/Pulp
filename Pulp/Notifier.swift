@@ -12,7 +12,7 @@ enum Notifier {
         content.title = voice.title(event, snapshot)
         content.body = String(voice.message(event, snapshot).characters)
         // The pop-up shows the level next to the words. Here, the words are all there is.
-        if let level = event.level, !(content.title + content.body).contains("\(level)%") { content.title += " (\(level)%)" }
+        if let level = event.level?.percent, !(content.title + content.body).contains(level) { content.title += " (\(level))" }
         content.interruptionLevel = asBanner ? .active : .passive
         // One identifier per kind, so a newer warning replaces the old one.
         try? await center.add(UNNotificationRequest(identifier: event.identifier, content: content, trigger: nil))

@@ -41,7 +41,7 @@ nonisolated struct Voice: Equatable {
             switch snapshot.state {
             case .full: return AttributedString(localized: "Your battery is fully charged.")
             case .holding where !snapshot.isHeldByLimit: return AttributedString(localized: "The charger may be too weak.")
-            case .holding: return AttributedString(localized: "Holding at \(snapshot.level)% to protect the battery.")
+            case .holding: return AttributedString(localized: "Holding at \(snapshot.level.percent) to protect the battery.")
             case .charging:
                 guard let time = snapshot.timeWhenFull else { return AttributedString(localized: "Calculating…") }
                 return AttributedString(localized: "Fully charged at **\(time)**.")
@@ -52,7 +52,7 @@ nonisolated struct Voice: Equatable {
         }
         return switch snapshot.state {
         case .full: "Nothing left to squeeze in."
-        case .holding: groovy("Parked at \(snapshot.level)%. " + (snapshot.isHeldByLimit ? "It’s self-care." : "Weak wall tap?"))
+        case .holding: groovy("Parked at \(snapshot.level.percent). " + (snapshot.isHeldByLimit ? "It’s self-care." : "Weak wall tap?"))
         case .charging: snapshot.timeWhenFull.map { groovy("Full pulp by **\($0)**") } ?? "Checking the vibes…"
         case .discharging:
             snapshot.timeLeft(.narrow).map { groovy("**\($0)** " + (isLow ? "till lights out" : "of juice left")) }
@@ -92,10 +92,10 @@ nonisolated struct Voice: Equatable {
             return isSerious ? String(localized: "No Battery Information") : "Won’t say. Suspicious."
         }
         let parts = isSerious
-            ? [device.left.map { String(localized: "Left \($0)%") }, device.right.map { String(localized: "Right \($0)%") },
-               device.chargingCase.map { String(localized: "Case \($0)%") }]
-            : [device.left.map { "L\u{2009}\($0)%" }, device.right.map { "R\u{2009}\($0)%" },
-               device.chargingCase.map { "C\u{2009}\($0)%" }]
+            ? [device.left.map { String(localized: "Left \($0.percent)") }, device.right.map { String(localized: "Right \($0.percent)") },
+               device.chargingCase.map { String(localized: "Case \($0.percent)") }]
+            : [device.left.map { "L\u{2009}\($0.percent)" }, device.right.map { "R\u{2009}\($0.percent)" },
+               device.chargingCase.map { "C\u{2009}\($0.percent)" }]
         // Thin spaces, so that it still fits on one line when everything is at 100%. Good news shouldn't wrap.
         var lines = [parts.compactMap(\.self).joined(separator: isSerious ? " · " : "\u{2009}·\u{2009}")]
         if !isSerious {
@@ -119,7 +119,7 @@ nonisolated struct Voice: Equatable {
             return switch event {
             case .pluggedIn: String(localized: "Charging…")
             case .unplugged: String(localized: "Charger Removed")
-            case .low(let level), .chargeLimit(let level): String(localized: "\(level)% Remaining")
+            case .low(let level), .chargeLimit(let level): String(localized: "\(level.percent) Remaining")
             case .full: String(localized: "Charging Complete")
             case .overheating: String(localized: "Overheating")
             case .deviceLow(let name, _, _): name
@@ -128,8 +128,8 @@ nonisolated struct Voice: Equatable {
         return switch event {
         case .pluggedIn: "Juice Incoming"
         case .unplugged: "Untethered"
-        case .low(let level): level < 10 ? "Single Digits, Baby" : "\(level)% — Getting Pulpy"
-        case .chargeLimit(let level): "\(level)% — Ripe Enough"
+        case .low(let level): level < 10 ? "Single Digits, Baby" : "\(level.percent) — Getting Pulpy"
+        case .chargeLimit(let level): "\(level.percent) — Ripe Enough"
         case .full: "Fully Ripe"
         case .overheating: "Turning Into Marmalade"
         case .deviceLow(let name, _, _): name
@@ -145,7 +145,7 @@ nonisolated struct Voice: Equatable {
             case .chargeLimit: AttributedString(localized: "Consider unplugging to preserve battery health.")
             case .full: AttributedString(localized: "Your battery is fully charged.")
             case .overheating: AttributedString(localized: "High temperatures can deplete your battery more quickly and cause long-term damage.")
-            case .deviceLow(_, _, let level): AttributedString(localized: "\(level)% Remaining")
+            case .deviceLow(_, _, let level): AttributedString(localized: "\(level.percent) Remaining")
             }
         }
         switch event {
@@ -206,6 +206,12 @@ nonisolated struct Voice: Equatable {
     private func groovy(_ markdown: String) -> AttributedString {
         (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
     }
+}
+
+nonisolated extension Int {
+    /// "64%", or "64 %" in German and "%64" in Turkish. Never type the sign by hand, it has opinions.
+    /// The space becomes a narrow one, as a typesetter would do it.
+    var percent: String { formatted(.percent).replacing("\u{A0}", with: "\u{202F}") }
 }
 
 nonisolated extension PowerEvent {

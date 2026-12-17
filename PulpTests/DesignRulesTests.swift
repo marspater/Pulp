@@ -32,6 +32,8 @@ struct DesignRulesTests {
         Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#,
              // Most of the words live in Core.
              folders: ["Pulp", "Core"]),
+        Rule(testDescription: "Percentages come from Int.percent", pattern: #"\)%"#, violation: #"Text("\(level)%")"#,
+             folders: ["Pulp", "Core", "DesignSystem"]),
     ]
 
     nonisolated static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

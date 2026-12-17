@@ -38,9 +38,8 @@ struct PopUpView: View {
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .transition(MotionTokens.isReduced ? .opacity : AnyTransition(.blurReplace))
-                if let level, !title.contains("\(level)%") {
-                    Text("\(level)%")
-                        .number(.level)
+                if let level, !title.contains(level.percent) {
+                    Text(level.percent, number: .level)
                         .contentTransition(.numericText(value: Double(level)))
                         .transition(.opacity)
                 }

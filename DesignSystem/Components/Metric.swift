@@ -10,8 +10,7 @@ struct Metric: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: BrandTheme.Space.xxs / 2) {
-                Text(number)
-                    .number(.value)
+                Text(number, number: .value)
                     .contentTransition(.numericText(value: value))
                     .animation(MotionTokens.morph, value: number)
                 if !unit.isEmpty {

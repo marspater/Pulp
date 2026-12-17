@@ -22,7 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private lazy var statusItem: StatusItemController = StatusItemController(model: model) { [weak self] in
         self?.popUp.hide()
     } openSettings: { [weak self] in
-        NSApp.activate()
+        // `NSApp.activate()` only asks. Clicking a panel that never activates Pulp doesn't count as using Pulp,
+        // so macOS said no, and Settings waited politely behind everything else. Naming the app in front helps.
+        NSRunningApplication.current.activate(from: NSWorkspace.shared.frontmostApplication ?? .current)
         self?.settingsScene.environment.openSettings()
     }
     private var isDisplayAsleep = false

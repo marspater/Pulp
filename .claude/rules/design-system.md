@@ -26,6 +26,7 @@ Read `DESIGN_SYSTEM.md` before changing anything people can see. These rules are
 - The fruit moves only after an event, and only once. No loops.
 - Never lower `.backing` or raise text transparency to make something prettier. `ContrastTests` must pass unchanged.
 - Colour means battery state (`Flavor`). Everything else is `.primary` or a `ColorToken`.
+- The accent colour is the system's. Never set one, neither in code nor in an asset catalog.
 
 ## Any new feature or screen
 1. Compose it from `DesignSystem/` first.

@@ -54,4 +54,11 @@ struct DesignRulesTests {
             }
         }
     }
+
+    /// People choose it in System Settings. Pulp once brought its own orange, and nobody had ordered that.
+    @Test func accentColourIsTheSystems() throws {
+        let project = try String(contentsOf: Self.root.appending(path: "Pulp.xcodeproj/project.xcproj"), encoding: .utf8)
+        #expect(project.contains("ASSETCATALOG_COMPILER_APPICON_NAME"))
+        #expect(!project.contains("ACCENT_COLOR"))
+    }
 }

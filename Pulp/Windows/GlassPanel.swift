@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// A clear, borderless window that never activates the app, so it can't take focus from what you are doing.
-/// It is larger than its content. Cards grow inside it, and no window resize can make them jump.
+/// It is larger than its content. The glass grows inside it, and no window resize can make it jump.
 final class GlassPanel: NSPanel {
     var onCancel: () -> Void = {}
     private let acceptsKey: Bool

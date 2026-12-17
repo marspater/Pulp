@@ -22,6 +22,7 @@ actor PowerMonitor {
 
     /// The "Maximum Capacity" that System Settings shows. No registry key or public API holds it, so this
     /// launches `system_profiler`. Only call it when the figure is about to be displayed.
+    /// Yes, a whole process for two digits. They had better be good ones.
     func officialHealth() async -> BatteryHealth? {
         if let cachedHealth, cachedHealth.date.timeIntervalSinceNow > -86_400 { return cachedHealth.value }
         // Shared, and not cancelled with the caller: closing the panel early doesn't waste the launch.

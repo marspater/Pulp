@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Plays a fake battery through every event, since you can't unplug a charger from a test.
 /// `Pulp -demo events` loops through the pop-ups, `-demo panel` shows the same story in the panel,
-/// and `-demo stress` opens and closes everything 100 times and then goes idle, ready for `leaks`.
+/// and `-demo stress` opens and closes everything 100 times, like a toddler with a cupboard, and then goes idle,
+/// ready for `leaks`.
 /// `-demo audit` holds every look still over a white, black and colourful background and prints where it is on screen,
 /// so that a script can capture it and measure the contrast.
 enum Demo {
@@ -71,13 +72,17 @@ enum Demo {
             ("busy", DesignSystemGallery.wallpaper),
         ]
         let backdrop = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
-        backdrop.level = NSWindow.Level(NSWindow.Level.popUpMenu.rawValue - 1)
+        // Above everything else, on every Space: whoever uses the Mac meanwhile must not end up in the pictures.
+        // A pair of AirPods once did. They connected, introduced themselves and failed the contrast test.
+        backdrop.level = .screenSaver
+        backdrop.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         backdrop.isReleasedWhenClosed = false
         setlinebuf(stdout)
 
-        /// Holds a screen still in a window of its own, which no click and no other app can close.
+        /// Holds a screen still in a window of its own, which no click can close and which never takes the keyboard.
         func hold(_ name: String, size: CGSize, over colors: Gradient, _ view: some View) async {
-            let panel = GlassPanel(size: size.withRoomForShadow, acceptsKey: true)
+            let panel = GlassPanel(size: size.withRoomForShadow, acceptsKey: false)
+            panel.level = NSWindow.Level(NSWindow.Level.screenSaver.rawValue + 1)
             let screen = NSScreen.screens.first?.frame ?? .zero
             panel.setFrameTopLeftPoint(NSPoint(x: screen.maxX - panel.frame.width, y: screen.maxY - BrandTheme.Space.xl))
             let frame = panel.frame

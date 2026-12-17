@@ -3,13 +3,13 @@ import SwiftUI
 /// Every animation in the app, so that everything has the same weight.
 /// With Reduce Motion on, all of them become one short ease-out without bounce.
 enum MotionTokens {
-    /// Cards and pop-ups arriving.
+    /// The panel and pop-ups arriving.
     static var arrive: Animation { resolve(.spring(duration: 0.5, bounce: 0.32)) }
-    /// Cards and pop-ups leaving. Faster than arriving, and no bounce.
+    /// The panel and pop-ups leaving. Faster than arriving, and no bounce.
     static var leave: Animation { resolve(.spring(duration: 0.28, bounce: 0)) }
     /// Size changes, drawers, selection.
     static var morph: Animation { resolve(.spring(duration: 0.4, bounce: 0.2)) }
-    /// The juice level. Slow enough to look like liquid.
+    /// The juice level. Slow enough to look like liquid, fast enough not to look like marmalade.
     static var pour: Animation { resolve(.spring(duration: 0.9, bounce: 0.22)) }
     /// Light running through the fruit, once per change.
     static var sweep: Animation { resolve(.easeOut(duration: 0.95)) }
@@ -24,7 +24,7 @@ enum MotionTokens {
 }
 
 extension AnyTransition {
-    /// Content of a card coming in or out of focus.
+    /// A piece of glass with its content, coming in or out of focus.
     static var juicy: AnyTransition {
         MotionTokens.isReduced ? .opacity : .scale(scale: 0.86, anchor: .top).combined(with: .opacity)
     }

@@ -16,7 +16,7 @@ nonisolated struct BluetoothDeviceBattery: Sendable, Equatable, Identifiable {
 }
 
 nonisolated extension BluetoothDeviceBattery {
-    /// Some firmware reports 0 for "don't know".
+    /// Some firmware reports 0 for "don't know". A device that can say so is not at 0%.
     static func validLevel(_ value: Int?) -> Int? { value.flatMap { (1...100).contains($0) ? $0 : nil } }
 
     /// Magic Keyboard, Mouse and Trackpad, from `AppleDeviceManagementHIDEventService`.

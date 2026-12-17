@@ -35,7 +35,8 @@ enum Neon {
         guard let descriptor else { return nil }
         let attributes: [CFString: Any] = [
             kCTFontVariationAttribute: [weightAxis: weight],
-            // A plain zero. The usual one has a dot, which makes "100%" look like a terminal.
+            // A plain zero. The usual one has a dot, which makes "100%" look like a terminal,
+            // and that is no word to use near a battery.
             kCTFontFeatureSettingsAttribute: [[kCTFontOpenTypeFeatureTag: "cv01", kCTFontOpenTypeFeatureValue: 1]],
         ]
         return CTFontCreateWithFontDescriptor(

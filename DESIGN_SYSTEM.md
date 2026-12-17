@@ -51,12 +51,12 @@ One window, one piece of glass. From back to front: `glassEffect` → `.backing`
 `Citrus.metal` draws it, `CitrusRing` puts it on screen. It is computed, not a picture, so it is sharp at any size and costs nothing while nothing changes.
 
 - **One flavour per surface.** The rows of the device list are small enough to be the exception.
-- **Light changes the colour, once per event.** Power arrives from the centre. Everything else closes in from the peel. `SweepReader` does this whenever its flavour changes.
+- **Light changes the colour, once per event.** Power arrives from the centre. Everything else closes in from the peel. `SweepReader` does this whenever its flavour changes. Choosing another device is not such an event: its fruit fades in.
 - **Plugging in goes further:** in the pop-up, the light leaves the fruit and crosses the glass. It may be bright along the rim, but behind text never more than `Flavor.crest`.
 - **A low battery loses its light** until only the remaining cells glow.
 - Nothing loops. Nothing moves without an event.
 - Up to `Size.icon` the fruit is flat (`CitrusSegments`), because cells would only be noise.
-- The layers of the app icon are rendered from the same shader. They are pictures: if the fruit changes, render them again.
+- The layers of the app icon are rendered from the same shader. They are pictures and don't follow when the fruit changes.
 
 ## Components
 

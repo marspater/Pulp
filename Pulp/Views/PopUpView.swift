@@ -74,6 +74,7 @@ struct PopUpView: View {
     }
 
     /// A low battery starts full of light, which then sinks to what is left.
+    /// Theatrical, but so is 5% at the airport.
     private var drains: Bool {
         switch state.event {
         case .low, .deviceLow: !state.isRevealed

@@ -4,7 +4,9 @@ using namespace metal;
 
 // A slice of citrus with light behind it. Distances are in radii of the fruit: 0 is its centre, 1 its edge.
 // Everything is computed from the position, so there is no texture to load and nothing to keep in memory.
+// No fruit was harmed.
 
+// Half the shaders in the world use these numbers, and nobody admits to having chosen them.
 static float2 random(float2 p) {
     return fract(sin(float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3)))) * 43758.5);
 }
@@ -46,7 +48,7 @@ static float3 cells(float2 p) {
     bool dark = isDark > 0.5;
     const float3 pith = float3(1, 0.975, 0.93), white = float3(1, 0.97, 0.86);
 
-    // No fruit is a perfect circle.
+    // No fruit is a perfect circle. Without this, it looks like a rubber band with ambitions.
     float edge = length(p) + 0.018 * (noise(direction * 6 + 3) - 0.5) + 0.005 * (noise(direction * 28) - 0.5);
     float2 bent = p + 0.035 * (float2(layeredNoise(p * 4), layeredNoise(p * 4 + 20)) - 0.5);
     float radius = length(bent), turn = fract(atan2(bent.x, bent.y) / (2 * M_PI_F));

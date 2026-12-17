@@ -1,7 +1,6 @@
 import SwiftUI
 
 /// Hover, press and disabled for every custom button, and the shape of its click area and focus ring.
-/// Interactive glass has feedback of its own, but it hardly shows through `backing`.
 private struct PointerFeedback<S: Shape>: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
     @State private var isHovered = false

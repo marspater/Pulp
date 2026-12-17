@@ -54,6 +54,9 @@ private struct Hero: View {
                 SweepReader(Sweep(model.flavor)) {
                     CitrusRing(level: level, sweep: $0, diameter: BrandTheme.Size.heroRing)
                 }
+                // Another device is another fruit. It fades in, because no power arrived.
+                .id(model.selectedDeviceID)
+                .transition(.opacity)
                 .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(level.map { "\($0)%" } ?? "–")
@@ -155,7 +158,7 @@ private extension Reading.Kind {
 private extension Reading {
     /// Whole numbers only. Neon gives a decimal point the width of a digit, which tears a number apart.
     var text: (number: String, unit: String) {
-        // Adding zero turns "-0" into "0".
+        // Adding zero turns "-0" into "0". Maths teachers may look away now.
         let whole = value.rounded() + 0
         switch kind {
         case .maximumCapacity: return ((isEstimate ? "≈" : "") + whole.formatted() + "%", "")

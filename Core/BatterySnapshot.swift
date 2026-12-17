@@ -18,7 +18,7 @@ nonisolated enum PowerMonitorError: Error, Equatable {
 }
 
 /// Everything the I/O Registry adds on top of the basic power source. Every field is optional because
-/// Apple moves and removes these keys between releases.
+/// Apple moves and removes these keys between releases, presumably for the exercise.
 nonisolated struct ChargingMetrics: Sendable, Equatable {
     var adapterWatts: Int?
     /// Positive while charging, negative while draining.
@@ -101,6 +101,7 @@ nonisolated extension BatterySnapshot {
         case .holding, .full: nil
         }
         // -1 means "still calculating", 0 is reported right after a plug change, 65535 is the gauge's "unknown".
+        // Three ways to shrug, and one battery knows them all.
         minutesRemaining = minutes.flatMap { (1..<65_535).contains($0) ? $0 : nil }
 
         metrics = registry.map { ChargingMetrics(registry: $0) } ?? ChargingMetrics()
@@ -150,5 +151,6 @@ nonisolated extension BatteryHealth {
 
 nonisolated extension [String: Any] {
     /// The registry stores negative currents as huge unsigned numbers. `int64Value` wraps them back.
+    /// Without it, an unplugged Mac would use about as much power as the Earth gets from the Sun.
     func int(_ key: String) -> Int? { (self[key] as? NSNumber).map { Int($0.int64Value) } }
 }

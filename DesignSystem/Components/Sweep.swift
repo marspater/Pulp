@@ -6,7 +6,8 @@ nonisolated struct Sweep: Equatable {
     private(set) var old: Flavor
     private(set) var new: Flavor
     private(set) var count = 0
-    /// Runs after `count`. Every sweep starts where the last one ended, so it can be interrupted at any time.
+    /// Runs after `count`. Every sweep starts where the last one ended, so it can be interrupted at any time
+    /// and doesn't take it personally.
     private(set) var position = 0.0
 
     /// How far light from the centre goes, in radii of the fruit. Beyond 1, it runs on through the glass.

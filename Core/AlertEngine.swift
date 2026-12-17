@@ -19,7 +19,7 @@ nonisolated struct AlertRules: Sendable, Equatable {
 
 /// Turns battery readings into events. Each threshold fires once and re-arms only after the level has moved
 /// `margin` points away again, so hovering around a trigger can't spam, and a reading that skips over a
-/// threshold still fires it.
+/// threshold still fires it. Nobody trusts a battery that cries wolf at 20, 19, 20 and 19%.
 nonisolated struct AlertEngine: Sendable {
     static let margin = 3
 

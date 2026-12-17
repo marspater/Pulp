@@ -49,17 +49,19 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         if !isOpen { present() }
     }
 
-    func close() {
+    func close(animated: Bool = true) {
         // Ending the session also calls `dismiss`, but only if the system still considers it running.
         item.expandedInterfaceSession?.cancel()
-        dismiss(animated: true)
+        dismiss(animated: animated)
+        // Without a display to draw on, the end of an animation may never be reported.
+        if !animated { panel.tearDown() }
     }
 
     // MARK: Expanded interface
 
     func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) {
         // Already open from code: the click means close.
-        if isOpen { expandedInterfaceSession.cancel() } else { present() }
+        if isOpen { close() } else { present() }
     }
 
     func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {

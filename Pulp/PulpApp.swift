@@ -57,6 +57,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Nothing may draw while nobody can see it.
     @objc private func displayWentToSleep() {
         popUp.hide()
-        statusItem.close()
+        statusItem.close(animated: false)
     }
 }

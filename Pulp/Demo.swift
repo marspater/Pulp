@@ -9,7 +9,7 @@ import SwiftUI
 /// `-demo audit` holds every look still over a white, black and colourful background and prints where it is on screen,
 /// so that a script can capture it and measure the contrast.
 enum Demo {
-    static func run(model: AppModel, statusItem: StatusItemController, popUp: PopUpController) -> Bool {
+    static func run(model: AppModel, statusItem: StatusItemController) -> Bool {
         // Xcode previews run the whole app in the background. They don't need a battery, or a Bluetooth prompt.
         if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" { return true }
         guard let mode = UserDefaults.standard.string(forKey: "demo") else { return false }

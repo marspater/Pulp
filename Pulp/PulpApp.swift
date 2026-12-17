@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidSleep) { displayWentToSleep() } }
         Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidWake) { isDisplayAsleep = false } }
         #if DEBUG
-        if Demo.run(model: model, statusItem: statusItem, popUp: popUp) { return }
+        if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
         model.start()
     }

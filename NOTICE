@@ -1,12 +1,9 @@
 Pulp
 Copyright (C) 2026 marspater
 
-Pulp is a modified version of BatteryBoi
-(https://github.com/thebarbican19/BatteryBoi),
-Copyright (C) 2023 Joe Barbour / Ovatar Ltd.
-
-Rewritten for macOS 27 in December 2026. Both are licensed under the GNU General Public License,
-version 3. See LICENSE. Many of the translations are BatteryBoi's, contributed by its community.
+Pulp is a modified version of BatteryBoi, Copyright (C) 2023 Joe Barbour / Ovatar Ltd.
+It was rewritten in December 2026. Many of the translations are still from BatteryBoi and its community.
+Both are licensed under the GNU General Public License, version 3. See LICENSE.
 
 Numbers are set in Monaspace Neon (https://github.com/githubnext/monaspace), Copyright (c) 2023 GitHub,
 licensed under the SIL Open Font License 1.1. See DesignSystem/Fonts/MonaspaceNeon-LICENSE.txt.

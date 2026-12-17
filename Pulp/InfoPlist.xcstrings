@@ -39,16 +39,11 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "GPL-3.0. Based on BatteryBoi by Joe Barbour."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPL-3.0. На основі BatteryBoi від Joe Barbour."
+            "value" : "© 2026 marspater, © 2023 Joe Barbour. GPL-3.0."
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     }
   },
   "version" : "1.1"

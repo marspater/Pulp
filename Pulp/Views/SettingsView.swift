@@ -107,17 +107,14 @@ private struct AboutView: View {
             Text("Version \(version)")
                 .font(BrandTheme.Typeface.detail)
                 .foregroundStyle(.textSecondary)
-            Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")
+            Text("Free software under the GPL-3.0 license.")
                 .font(BrandTheme.Typeface.detail)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.textSecondary)
                 .frame(maxWidth: BrandTheme.Size.panel.width)
                 .padding(.vertical, BrandTheme.Space.l)
-            HStack {
-                Link("Source Code", destination: URL(string: "https://github.com/marspater/Pulp")!)
-                Link("BatteryBoi", destination: URL(string: "https://github.com/thebarbican19/BatteryBoi")!)
-            }
-            .buttonStyle(.glass)
+            Link("Source Code", destination: URL(string: "https://github.com/marspater/Pulp")!)
+                .buttonStyle(.glass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

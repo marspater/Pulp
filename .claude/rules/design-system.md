@@ -1,0 +1,42 @@
+---
+paths:
+  - "Pulp/Views/**"
+  - "Pulp/Windows/**"
+  - "DesignSystem/**"
+---
+
+# Design rules
+
+Read `DESIGN_SYSTEM.md` before changing anything people can see. These rules are mandatory.
+
+## Any button or control
+- Use `.row`, `.compactRow` or `.glassCapsule` in the panel, and standard controls in Settings. Never `onTapGesture`.
+- At most one tinted card per window, and no second accent colour.
+- A new button style uses `pointerFeedback(in:isPressed:)`, which brings hover, pressed, disabled and the focus shape.
+- Don't add inactive-window styles to panel or pop-up components. They could never show.
+
+## Any layout
+- Distances from `BrandTheme.Space`, fixed sizes from `BrandTheme.Size`, corners from `BrandTheme.Radius`.
+- Inner radius = outer radius − padding. Inside a system container, use `ConcentricRectangle`.
+- If a window's content can grow, check that `BrandTheme.Size` still leaves room for it.
+- Sidebars and toolbars: the system's, edge to edge, without custom backgrounds.
+
+## Any glass or colour
+- Only `glassSurface` and `glassCard` create glass. Never glass on glass.
+- Never lower `.backing` or raise text transparency to make something prettier. `ContrastTests` must pass unchanged.
+- Colour means battery state (`Flavor`). Everything else is `.primary` or a `ColorToken`.
+
+## Any new feature or screen
+1. Compose it from `DesignSystem/` first.
+2. Missing something? Use the system's component before writing one.
+3. Still missing? Add it to `DesignSystem/` and to `DesignSystemGallery`, then use it.
+4. Never put raw colours, sizes, radii, fonts or animations in a screen. `DesignRulesTests` fails on them. Extend the tokens instead of excluding a file.
+
+## Any text
+- Title Case for controls, sentence case with a full stop for messages, `…` instead of three dots.
+- Errors say what happened and what to do.
+- Every icon-only button has an accessibility label, every decorative image is hidden from VoiceOver.
+
+## Before you are done
+- Build without warnings, run all tests, look at the gallery in all four previews.
+- Changed glass, text colour or type? Run the audit from `DESIGN_SYSTEM.md` with `-NSGlassTintAmount 0`.

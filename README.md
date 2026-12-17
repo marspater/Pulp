@@ -45,7 +45,7 @@ To see every event without touching a cable, run a debug build with `-demo event
 | `Pulp` | `AppModel`, the Bluetooth monitor, notifications and settings. |
 | `Pulp/Windows` | The status item, its panel and the pop-up. |
 | `Pulp/Views` | What is inside those windows. |
-| `Pulp/Design` | `BrandTheme` (colours, type, glass), `MotionTokens` (every animation), the citrus slice and the menu bar icon. |
+| `DesignSystem` | Tokens (`BrandTheme`, `ColorToken`, `Flavor`, `MotionTokens`), components and a gallery of them. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
 
 - **Readings are pushed.** macOS tells Pulp when the power source changes. Only an open panel refreshes on a schedule, every 3 seconds, and connected Bluetooth devices are read about every 10 minutes.
 - **Closed windows have no content.** The views are removed, not hidden, so nothing can animate in the background or while the display sleeps.

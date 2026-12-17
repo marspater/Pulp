@@ -20,14 +20,9 @@ jobs:
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-      # False until the secret exists, and always for pull requests from forks. Then SonarQube is skipped.
-      # The token itself only goes to the step that needs it.
-      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # SonarQube needs the history to tell new code from old.
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Get the Metal toolchain
@@ -47,8 +42,41 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET=27.0
 
       - name: Convert the coverage for SonarQube
-        if: env.HAS_SONAR_TOKEN == 'true'
         run: xcrun xccov view --archive --json build/tests.xcresult | python3 Tools/coverage.py > build/coverage.xml
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: build/coverage.xml
+          retention-days: 1
+
+  # On Linux, because GitHub is generous with those. It also runs when the Mac never showed up, just without coverage.
+  sonarqube:
+    needs: build-and-test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # False until the secret exists, and always for pull requests from forks. Then SonarQube is skipped.
+      # The token itself only goes to the step that needs it.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # SonarQube needs the history to tell new code from old.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.build-and-test.result == 'success'
+        with:
+          name: coverage
+          path: build
+
+      # sonar-project.properties promises a report, so there is one. Nobody said it had to say anything.
+      - name: Do without coverage if there is none
+        if: needs.build-and-test.result != 'success'
+        run: mkdir -p build && echo '<coverage version="1"/>' > build/coverage.xml
 
       - name: SonarQube
         if: env.HAS_SONAR_TOKEN == 'true'

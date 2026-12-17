@@ -88,13 +88,19 @@ private struct AboutView: View {
     private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
     var body: some View {
-        VStack(spacing: BrandTheme.Space.s) {
+        VStack(spacing: 0) {
             CitrusRing(level: 100, flavor: .tangerine, diameter: BrandTheme.Size.heroRing)
+                .padding(.bottom, BrandTheme.Space.s)
             Text(verbatim: "Pulp").font(BrandTheme.Typeface.wordmark)
-            Text("Version \(version)").foregroundStyle(.secondary)
+            Text("Version \(version)")
+                .font(BrandTheme.Typeface.detail)
+                .foregroundStyle(.secondary)
             Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")
+                .font(BrandTheme.Typeface.detail)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+                .frame(maxWidth: BrandTheme.Size.panel.width)
+                .padding(.vertical, BrandTheme.Space.l)
             HStack {
                 Link("Source Code", destination: URL(string: "https://github.com/marspater/Pulp")!)
                 Link("BatteryBoi", destination: URL(string: "https://github.com/thebarbican19/BatteryBoi")!)

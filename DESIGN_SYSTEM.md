@@ -2,6 +2,8 @@
 
 Pulp is a battery made of fruit, behind glass. It has three surfaces: the **panel** under the menu bar icon, the **pop-up** that reacts to events, and a native **Settings** window. Everything in the first two is built from `DesignSystem/`. Settings is built from standard SwiftUI controls.
 
+The idea: the battery level is the light behind a slice of fruit. Charged cells glow, empty ones wait in the dark. Around it is one calm piece of glass with precise numbers.
+
 `DesignSystemGallery` shows every component in every state. `DesignRulesTests` and `ContrastTests` enforce what this page says.
 
 ## Principles
@@ -15,37 +17,61 @@ Pulp is a battery made of fruit, behind glass. It has three surfaces: the **pane
 
 | Token | Values | Use |
 |---|---|---|
-| `BrandTheme.Space` | `xxs` 4, `xs` 8, `s` 12, `m` 16, `l` 24, `xl` 32 | `xxs` between rows, `xs` inside cards, `s` between cards, `xl` around the panel for the shadow of the glass |
-| `BrandTheme.Radius` | `card` 24, `row` = `card` − `xs` | Nested corners share a centre: inner radius = outer radius − padding |
+| `BrandTheme.Space` | `xxs` 4, `xs` 8, `s` 12, `m` 16, `l` 24, `xl` 32 | `xxs` between rows, `xs` from the edge of the shell, `s` and `m` between things that belong together, `xl` around the panel for the shadow of the glass |
+| `BrandTheme.Radius` | `shell` 28, `row` = `shell` − `xs` | Nested corners share a centre: inner radius = outer radius − padding |
 | `BrandTheme.Size` | panel, pop-up, rows, rings, icon | Anything with a fixed size, so that windows and lists can calculate theirs |
-| `BrandTheme.Typeface` | `hero`, `level`, `title`, `value`, `caption`, `symbol` | SF Rounded. Add `monospacedDigit()` to every number that can change |
+| `Number` | `hero` 52, `level` 22, `value` 16, `row` 13 | Numbers on their own, in Monaspace Neon: `Text("64%").number(.hero)` |
+| `BrandTheme.Typeface` | `headline`, `label`, `detail`, `caption`, `symbol`, `wordmark` | Words and units, in SF Pro. `wordmark` is SF Rounded and only for "Pulp" in About |
 | `ColorToken` | `.textSecondary`, `.textError`, `.backing`, `.hoverFill`, `.rowSelection` | Each resolves for light, dark, Increase Contrast and Reduce Transparency. Primary text is `.primary` |
 | `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode, low or too hot |
-| `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `touch` | Each becomes a short fade with Reduce Motion |
+| `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `sweep`, `ripple`, `touch` | Each becomes a short fade with Reduce Motion |
 
 Need a value that isn't here? Add it to the token file, not to the screen.
 
+## Type
+
+- Neon has no optical sizes, so every size in `Number` has its own tracking. It gets too dense below 13 points.
+- Whole numbers only. A decimal point is as wide as a digit and tears the number apart.
+- Units are words: SF Pro, next to the number, on the same baseline. `%` belongs to the number.
+- No Thin or Light. Glass eats thin strokes.
+- Monaspace Neon is bundled as a variable font, under the OFL. It isn't installed or registered, so no other app sees it.
+
 ## Glass
 
-One card, from back to front: `glassEffect` → `.backing` → juice (`Flavor.rind` at `Flavor.juice`) → content. `glassSurface(in:juice:)` is the only place that does this.
+One window, one piece of glass. From back to front: `glassEffect` → `.backing` → juice (`Flavor.rind` at `Flavor.juice`) → content. `glassSurface(in:juice:)` is the only place that does this.
 
-- Cards sit side by side in one `GlassEffectContainer`. Never put glass on glass. Rows inside a card are plain fills.
+- The panel is one shell. Its sections are separated by `SectionDivider`, not by more glass, and its rows are plain fills. Never put glass on glass.
+- The juice belongs to the fruit. In the panel it fades out below it.
 - **Apps can't read the Liquid Glass slider** in System Settings. `.backing` exists because, at the clearest setting, white text over a white window drops to 2:1 without it. Don't lower it to get "more glass"; `ContrastTests` will fail.
 - Don't use `Glass.tint`. It disappears when the window isn't key, and the pop-up never is.
 - Increase Contrast and Reduce Transparency are separate from the slider. Read them through `\.accommodations`, so the gallery can force them.
+
+## The fruit
+
+`Citrus.metal` draws it, `CitrusRing` puts it on screen. It is computed, not a picture, so it is sharp at any size and costs nothing while nothing changes.
+
+- **One flavour per surface.** The rows of the device list are small enough to be the exception.
+- **Light changes the colour, once per event.** Power arrives from the centre. Everything else closes in from the peel. `SweepReader` does this whenever its flavour changes.
+- **Plugging in goes further:** in the pop-up, the light leaves the fruit and crosses the glass. It may be bright along the rim, but behind text never more than `Flavor.crest`.
+- **A low battery loses its light** until only the remaining cells glow.
+- Nothing loops. Nothing moves without an event.
+- Up to `Size.icon` the fruit is flat (`CitrusSegments`), because cells would only be noise.
+- The layers of the app icon are rendered from the same shader. They are pictures: if the fruit changes, render them again.
 
 ## Components
 
 | Component | Use it for |
 |---|---|
-| `.glassCard(_:in:juice:)` | A card in the panel. Juice only on the card that shows the battery |
-| `.buttonStyle(.glassCapsule)` | Actions that float next to the cards |
-| `.buttonStyle(.row)`, `.compactRow` | Everything clickable inside a card |
+| `.glassShell(juice:)` | The whole panel |
+| `SectionDivider` | Between the sections of the shell |
+| `.buttonStyle(.row)`, `.compactRow` | Everything clickable inside the shell |
+| `.buttonStyle(.footer)` | Actions side by side at the end of the shell |
 | `RowLabel`, `DeviceRow` | Symbol, name and a value on the right |
-| `DisclosureRow` | More of the same card |
-| `Metric` | A number with its name |
+| `DisclosureRow` | More of the same section |
+| `Metric` | A number with its unit, and its name below |
 | `Notice` | One line when there is nothing to list |
 | `CitrusRing` | A level. It is decorative for VoiceOver, so always show the number as text too |
+| `SweepReader` | Anything with a fruit whose flavour can change while you look |
 | `PopUpButtonStyle` | The pop-up, which is one single button |
 
 ### States
@@ -75,17 +101,18 @@ Pulp has no sidebar, toolbar, table, search field, text field, sheet or inspecto
 | `.foregroundStyle(.textSecondary)` | `.foregroundStyle(.primary.opacity(0.75))` |
 | `.padding(BrandTheme.Space.xs)` | `.padding(10)` |
 | `Button(action:) { … }.buttonStyle(.row)` | `.onTapGesture { … }` |
-| `.glassCard("hero", in: glass)` | `.glassEffect()` in a screen |
+| `.glassShell(juice:)` | `.glassEffect()` in a screen |
+| `Text("64%").number(.value)` | `.font(.custom("Monaspace Neon", size: 16))` |
 | `withAnimation(MotionTokens.morph)` | `withAnimation(.spring)` |
 
 ## Checking a change
 
 1. Add new components to `DesignSystemGallery` and look at all four previews.
 2. Run the tests.
-3. For anything that touches glass or text colour, look at the real panel. Previews can't show what is behind a window:
+3. For anything that touches glass, type or text colour, measure the real windows. Previews can't show what is behind them:
 
    ```bash
-   Pulp.app/Contents/MacOS/Pulp -demo audit -showsDevices YES -NSGlassTintAmount 0
+   Tools/audit.sh
    ```
 
-   It holds each look over white, black and colourful backgrounds and prints where it is on screen. `-NSGlassTintAmount` overrides the slider for this run only: 0 is clearest, 1 is fully tinted.
+   It holds each look over white, black and colourful backgrounds, captures it, finds all text and fails below 4.5:1. `Tools/audit.sh 1` does the same with the Liquid Glass slider at fully tinted. A notification or another window in front of a capture also fails it, so look at `build/audit` before changing anything.

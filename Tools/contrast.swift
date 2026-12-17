@@ -1,6 +1,6 @@
 // Measures the contrast of all text in screenshots. It finds the text itself, so it doesn't care about the layout.
 // Usage: swift Tools/contrast.swift <screenshot>...
-// Fails below 4.5:1, or if a look misses a lot of the text that others show, because then the capture is broken.
+// Fails below 4.5:1, or if a look has much more or less text than the others, because then the capture is broken.
 // One text more or less is normal: "10 W" is sometimes read as two.
 import AppKit
 import Vision
@@ -53,8 +53,11 @@ for path in CommandLine.arguments.dropFirst() {
     screens["\(parts[0])-\(parts.last!)", default: []].append((name, texts.count))
 }
 for (_, looks) in screens {
-    let most = looks.map(\.texts).max()!
-    for look in looks where look.texts * 4 < most * 3 { failed = true; print("FAIL \(look.name): \(look.texts) of \(most) texts found") }
+    let usual = looks.map(\.texts).sorted()[looks.count / 2]
+    for look in looks where look.texts == 0 || abs(look.texts - usual) * 4 > usual {
+        failed = true
+        print("FAIL \(look.name): \(look.texts) texts instead of \(usual). Was something in front of it?")
+    }
 }
 for (screen, value) in worst.sorted(by: { $0.key < $1.key }) {
     print("\(screen): at least \(String(format: "%.1f", value.contrast)):1, \"\(value.text)\" in \(value.name)")

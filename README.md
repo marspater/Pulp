@@ -18,7 +18,7 @@ Pulp makes no network requests and has no analytics, no updater and no dependenc
 ## Requirements
 
 - macOS 27.3 on a Mac with Apple silicon
-- Xcode 27.3 with Swift 6.4 or later, to build it
+- Xcode 27.3 with Swift 6.4 or later, to build it, and its Metal toolchain: `xcodebuild -downloadComponent MetalToolchain`
 
 ## Build
 
@@ -45,7 +45,7 @@ To see every event without touching a cable, run a debug build with `-demo event
 | `Pulp` | `AppModel`, the Bluetooth monitor, notifications and settings. |
 | `Pulp/Windows` | The status item, its panel and the pop-up. |
 | `Pulp/Views` | What is inside those windows. |
-| `DesignSystem` | Tokens (`BrandTheme`, `ColorToken`, `Flavor`, `MotionTokens`), components and a gallery of them. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
+| `DesignSystem` | Tokens (`BrandTheme`, `ColorToken`, `Flavor`, `MotionTokens`), components, the Metal shader that draws the fruit, the font for numbers, and a gallery of them. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
 
 - **Readings are pushed.** macOS tells Pulp when the power source changes. Only an open panel refreshes on a schedule, every 3 seconds, and connected Bluetooth devices are read about every 10 minutes.
 - **Closed windows have no content.** The views are removed, not hidden, so nothing can animate in the background or while the display sleeps.
@@ -57,5 +57,7 @@ Some Bluetooth devices don't report a battery level to macOS at all. Pulp then l
 ## Credits
 
 Pulp is a fork of [BatteryBoi](https://github.com/thebarbican19/BatteryBoi) by Joe Barbour. The idea, the pop-up and many of the translations are theirs; the code was rewritten for macOS 27. See [NOTICE](NOTICE) and [MIGRATION_AUDIT.md](MIGRATION_AUDIT.md).
+
+Numbers are set in [Monaspace Neon](https://github.com/githubnext/monaspace) by GitHub, under the [SIL Open Font License](DesignSystem/Fonts/MonaspaceNeon-LICENSE.txt).
 
 Licensed under the [GNU General Public License v3.0](LICENSE), like the original.

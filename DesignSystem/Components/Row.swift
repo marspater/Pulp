@@ -33,7 +33,7 @@ struct RowLabel<Trailing: View>: View {
             Spacer(minLength: 0)
             trailing
         }
-        .font(BrandTheme.Typeface.value)
+        .font(BrandTheme.Typeface.label)
     }
 }
 
@@ -52,7 +52,7 @@ struct DeviceRow: View {
             RowLabel(title: Text(name), symbol: symbol) {
                 if let level {
                     Text("\(level)%")
-                        .monospacedDigit()
+                        .number(.row)
                         .foregroundStyle(.textSecondary)
                         .contentTransition(.numericText(value: Double(level)))
                     CitrusRing(level: level, flavor: flavor, diameter: BrandTheme.Size.rowRing)

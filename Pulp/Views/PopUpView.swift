@@ -24,7 +24,7 @@ struct PopUpView: View {
             if state.isExpanded {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(state.event.title(model.snapshot))
-                        .font(BrandTheme.Typeface.title)
+                        .font(BrandTheme.Typeface.headline)
                         .lineLimit(1)
                     Text(state.event.message(model.snapshot))
                         .font(BrandTheme.Typeface.caption)
@@ -36,8 +36,7 @@ struct PopUpView: View {
                 .transition(MotionTokens.isReduced ? .opacity : AnyTransition(.blurReplace))
                 if let level, !titleHasLevel {
                     Text("\(level)%")
-                        .font(BrandTheme.Typeface.level)
-                        .monospacedDigit()
+                        .number(.level)
                         .contentTransition(.numericText(value: Double(level)))
                         .transition(.opacity)
                 }
@@ -49,7 +48,7 @@ struct PopUpView: View {
         if state.event == .overheating {
             Image(systemName: "thermometer.sun.fill")
                 .font(BrandTheme.Typeface.symbol)
-                .foregroundStyle(Flavor.strawberry.rind.gradient)
+                .foregroundStyle(Flavor.grapefruit.rind.gradient)
                 .frame(width: BrandTheme.Size.popUpRing, height: BrandTheme.Size.popUpRing)
                 .accessibilityHidden(true)
         } else {
@@ -77,7 +76,7 @@ struct PopUpView: View {
         switch state.event {
         case .pluggedIn, .full, .chargeLimit: .lime
         case .unplugged: .tangerine
-        case .low, .overheating, .deviceLow: .strawberry
+        case .low, .overheating, .deviceLow: .grapefruit
         }
     }
 }

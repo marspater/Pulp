@@ -50,20 +50,20 @@ nonisolated extension ShapeStyle where Self == ColorToken {
 /// The fruit the battery is currently made of. The only brand colours, and each one means something.
 nonisolated enum Flavor: CaseIterable {
     /// On battery, plugged in or full, Low Power Mode, low or too hot.
-    case tangerine, lime, lemon, strawberry
+    case tangerine, lime, lemon, grapefruit
 
     /// How much of the rind ends up on a tinted card.
     static let juice = 0.22
 
     init(snapshot: BatterySnapshot, lowThreshold: Int, isLowPowerMode: Bool) {
         self = if snapshot.state.isPluggedIn { .lime }
-        else if snapshot.level <= max(lowThreshold, 10) { .strawberry }
+        else if snapshot.level <= max(lowThreshold, 10) { .grapefruit }
         else if isLowPowerMode { .lemon }
         else { .tangerine }
     }
 
     init(deviceLevel: Int, lowThreshold: Int) {
-        self = deviceLevel <= max(lowThreshold, 10) ? .strawberry : .tangerine
+        self = deviceLevel <= max(lowThreshold, 10) ? .grapefruit : .tangerine
     }
 
     var flesh: Color {
@@ -71,7 +71,7 @@ nonisolated enum Flavor: CaseIterable {
         case .tangerine: Color(hex: 0xFFA62B)
         case .lime: Color(hex: 0xA6E22E)
         case .lemon: Color(hex: 0xFFE04A)
-        case .strawberry: Color(hex: 0xFF6B81)
+        case .grapefruit: Color(hex: 0xFF6B81)
         }
     }
 
@@ -80,7 +80,7 @@ nonisolated enum Flavor: CaseIterable {
         case .tangerine: Color(hex: 0xFF7A00)
         case .lime: Color(hex: 0x3FB618)
         case .lemon: Color(hex: 0xFFB800)
-        case .strawberry: Color(hex: 0xF0234B)
+        case .grapefruit: Color(hex: 0xF0234B)
         }
     }
 }

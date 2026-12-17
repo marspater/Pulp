@@ -59,13 +59,12 @@ private struct HeroCard: View {
                     .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(level.map { "\($0)%" } ?? "–")
-                        .font(BrandTheme.Typeface.hero)
-                        .monospacedDigit()
+                        .number(.hero)
                         .contentTransition(.numericText(value: Double(level ?? 0)))
                     headline
-                        .font(BrandTheme.Typeface.title)
+                        .font(BrandTheme.Typeface.headline)
                     subtitle
-                        .font(BrandTheme.Typeface.caption)
+                        .font(BrandTheme.Typeface.detail)
                         .foregroundStyle(.textSecondary)
                         .contentTransition(.numericText())
                         .fixedSize(horizontal: false, vertical: true)

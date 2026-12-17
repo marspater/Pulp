@@ -2,7 +2,7 @@
 
 A battery companion for the Mac menu bar, made of fruit and Liquid Glass.
 
-Your battery is a citrus slice with ten segments. It is a **tangerine** on battery, a **lime** on the charger, a **lemon** in Low Power Mode and a **strawberry** when it is time to find a cable.
+Your battery is a citrus slice with ten segments. It is a **tangerine** on battery, a **lime** on the charger, a **lemon** in Low Power Mode and a **grapefruit** when it is time to find a cable.
 
 ## What it does
 

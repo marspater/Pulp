@@ -9,8 +9,7 @@ struct Metric: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(text)
-                .font(BrandTheme.Typeface.value)
-                .monospacedDigit()
+                .number(.value)
                 .contentTransition(.numericText(value: value))
                 .animation(MotionTokens.morph, value: text)
             Text(title)

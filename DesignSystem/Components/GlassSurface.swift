@@ -36,7 +36,7 @@ extension View {
 struct GlassCapsuleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(BrandTheme.Typeface.value)
+            .font(BrandTheme.Typeface.label)
             .padding(.horizontal, BrandTheme.Space.s)
             .frame(height: BrandTheme.Size.compactRow)
             .pointerFeedback(in: .capsule, isPressed: configuration.isPressed)

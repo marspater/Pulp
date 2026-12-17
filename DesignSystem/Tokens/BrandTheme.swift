@@ -36,14 +36,15 @@ nonisolated enum BrandTheme {
         }
     }
 
-    /// SF Rounded, like the fruit. Use `monospacedDigit()` for every number that can change.
+    /// Words are set in SF Pro, numbers of their own in `Number`.
     enum Typeface {
-        static let hero = Font.system(size: 44, weight: .bold, design: .rounded)
-        static let level = Font.system(.title2, design: .rounded, weight: .bold)
-        static let title = Font.system(.headline, design: .rounded)
-        static let value = Font.system(.body, design: .rounded, weight: .semibold)
-        static let caption = Font.system(.caption, design: .rounded, weight: .medium)
+        static let headline = Font.system(.title3, weight: .semibold)
+        static let label = Font.system(.body, weight: .medium)
+        static let detail = Font.system(.callout, weight: .medium).monospacedDigit()
+        static let caption = Font.system(.subheadline, weight: .medium).monospacedDigit()
         static let symbol = Font.system(size: 34)
+        /// "Pulp" in About. The only place for SF Rounded.
+        static let wordmark = Font.system(size: 34, weight: .bold, design: .rounded)
     }
 
     static let disabledOpacity = 0.4

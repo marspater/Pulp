@@ -90,7 +90,7 @@ private struct AboutView: View {
     var body: some View {
         VStack(spacing: BrandTheme.Space.s) {
             CitrusRing(level: 100, flavor: .tangerine, diameter: BrandTheme.Size.heroRing)
-            Text(verbatim: "Pulp").font(BrandTheme.Typeface.hero)
+            Text(verbatim: "Pulp").font(BrandTheme.Typeface.wordmark)
             Text("Version \(version)").foregroundStyle(.secondary)
             Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")
                 .multilineTextAlignment(.center)

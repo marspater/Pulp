@@ -20,7 +20,7 @@ Pulp is a battery made of fruit, behind glass. It has three surfaces: the **pane
 | `BrandTheme.Size` | panel, pop-up, rows, rings, icon | Anything with a fixed size, so that windows and lists can calculate theirs |
 | `BrandTheme.Typeface` | `hero`, `level`, `title`, `value`, `caption`, `symbol` | SF Rounded. Add `monospacedDigit()` to every number that can change |
 | `ColorToken` | `.textSecondary`, `.textError`, `.backing`, `.hoverFill`, `.rowSelection` | Each resolves for light, dark, Increase Contrast and Reduce Transparency. Primary text is `.primary` |
-| `Flavor` | `tangerine`, `lime`, `lemon`, `strawberry` | On battery, plugged in, Low Power Mode, low or too hot |
+| `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode, low or too hot |
 | `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `touch` | Each becomes a short fade with Reduce Motion |
 
 Need a value that isn't here? Add it to the token file, not to the screen.

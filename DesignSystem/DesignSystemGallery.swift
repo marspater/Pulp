@@ -27,12 +27,12 @@ struct DesignSystemGallery: View {
                 .buttonStyle(.glassCapsule)
                 Button {} label: {
                     HStack(spacing: BrandTheme.Space.s) {
-                        CitrusRing(level: 19, flavor: .strawberry, diameter: BrandTheme.Size.popUpRing)
-                        Text("19% Remaining").font(BrandTheme.Typeface.title)
+                        CitrusRing(level: 19, flavor: .grapefruit, diameter: BrandTheme.Size.popUpRing)
+                        Text("19% Remaining").font(BrandTheme.Typeface.headline)
                         Spacer()
                     }
                 }
-                .buttonStyle(PopUpButtonStyle(isExpanded: true, juice: Flavor.strawberry.rind))
+                .buttonStyle(PopUpButtonStyle(isExpanded: true, juice: Flavor.grapefruit.rind))
             }
         }
         .padding(BrandTheme.Space.xl)
@@ -52,9 +52,10 @@ struct DesignSystemGallery: View {
     private var type: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                Text("64%").font(BrandTheme.Typeface.hero)
-                Text("Level 64%").font(BrandTheme.Typeface.level)
-                Text("Title").font(BrandTheme.Typeface.title)
+                Text("64%").number(.hero)
+                Text("100%").number(.level)
+                Text("Headline").font(BrandTheme.Typeface.headline)
+                Text("Detail at 6:02 AM.").font(BrandTheme.Typeface.detail)
                 Text("Caption").font(BrandTheme.Typeface.caption).foregroundStyle(.textSecondary)
             }
             .padding(.horizontal, BrandTheme.Space.xs)
@@ -70,7 +71,7 @@ struct DesignSystemGallery: View {
         VStack(spacing: BrandTheme.Space.xxs) {
             DeviceRow(name: "Selected", symbol: "macbook", level: 64, flavor: .tangerine, isSelected: true, selection: selection) {}
             DeviceRow(name: "Default", symbol: "headphones", level: 80, flavor: .tangerine, isSelected: false, selection: selection) {}
-            DeviceRow(name: "Disabled", symbol: "keyboard.fill", level: 14, flavor: .strawberry, isSelected: false, selection: selection) {}
+            DeviceRow(name: "Disabled", symbol: "keyboard.fill", level: 14, flavor: .grapefruit, isSelected: false, selection: selection) {}
                 .disabled(true)
             DeviceRow(name: "No Level", symbol: "magicmouse.fill", level: nil, flavor: .tangerine, isSelected: false, selection: selection) {}
             Notice(text: "No connected devices.")

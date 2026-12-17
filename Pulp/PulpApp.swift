@@ -33,10 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = statusItem
         model.onEvent = { [weak self] in self?.announce($0) }
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(displayWentToSleep), name: NSWorkspace.screensDidSleepNotification, object: nil)
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(displayWokeUp), name: NSWorkspace.screensDidWakeNotification, object: nil)
+        let workspace = NSWorkspace.shared.notificationCenter
+        Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidSleep) { displayWentToSleep() } }
+        Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidWake) { isDisplayAsleep = false } }
         #if DEBUG
         if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
@@ -61,11 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Nothing may draw while nobody can see it.
-    @objc private func displayWentToSleep() {
+    private func displayWentToSleep() {
         isDisplayAsleep = true
         popUp.hide()
         statusItem.close(animated: false)
     }
-
-    @objc private func displayWokeUp() { isDisplayAsleep = false }
 }

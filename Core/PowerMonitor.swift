@@ -26,7 +26,7 @@ actor PowerMonitor {
         if let cachedHealth, cachedHealth.date.timeIntervalSinceNow > -86_400 { return cachedHealth.value }
         // Shared, and not cancelled with the caller: closing the panel early doesn't waste the launch.
         let lookup = healthLookup ?? Task {
-            await Self.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"]).flatMap(BatteryHealth.init(profilerJSON:))
+            await SystemProfiler.report("SPPowerDataType").flatMap(BatteryHealth.init(profilerJSON:))
         }
         healthLookup = lookup
         let health = await lookup.value
@@ -34,12 +34,15 @@ actor PowerMonitor {
         if let health { cachedHealth = (health, .now) }
         return health
     }
+}
 
-    private static func run(_ path: String, _ arguments: [String]) async -> Data? {
+/// Apple's command line report, for the few figures that no public API has.
+nonisolated enum SystemProfiler {
+    static func report(_ type: String) async -> Data? {
         let process = Process()
         let pipe = Pipe()
-        process.executableURL = URL(filePath: path)
-        process.arguments = arguments
+        process.executableURL = URL(filePath: "/usr/sbin/system_profiler")
+        process.arguments = [type, "-json"]
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
         do { try process.run() } catch { return nil }

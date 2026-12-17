@@ -23,6 +23,7 @@ final class AppModel {
     /// False until `start`, so that a demo's readings aren't replaced by real ones.
     @ObservationIgnored private var isStarted = false
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    @ObservationIgnored private var wakeObservation: NotificationCenter.ObservationToken?
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -44,15 +45,21 @@ final class AppModel {
             await refresh()
             for await _ in changes { await refresh() }
         })
-        observe(.default, .NSProcessInfoPowerStateDidChange) {
-            $0.isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
-        }
-        observe(.default, ProcessInfo.thermalStateDidChangeNotification) { $0.checkTemperature() }
+        tasks.append(Task {
+            for await _ in NotificationCenter.default.messages(of: ProcessInfo.self, for: .powerStateDidChange) {
+                isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+        })
+        tasks.append(Task {
+            for await _ in NotificationCenter.default.messages(of: ProcessInfo.self, for: .thermalStateDidChange) {
+                checkTemperature()
+            }
+        })
         // macOS only posts thermal changes to processes that have read the state once.
         checkTemperature()
-        observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification) { model in
-            Task { await model.refresh() }
-            model.peripherals?.refresh()
+        wakeObservation = NSWorkspace.shared.notificationCenter.addObserver(of: NSWorkspace.self, for: .didWake) { [weak self] _ in
+            Task { await self?.refresh() }
+            self?.peripherals?.refresh()
         }
         tasks.append(Task {
             for await enabled in Observations({ self.settings.showsDevices }) { setPeripherals(enabled: enabled) }
@@ -108,14 +115,5 @@ final class AppModel {
             peripherals = nil
             apply([])
         }
-    }
-
-    private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ action: @escaping (AppModel) -> Void) {
-        tasks.append(Task { [weak self] in
-            for await _ in center.notifications(named: name).map({ _ in }) {
-                guard let self else { return }
-                action(self)
-            }
-        })
     }
 }

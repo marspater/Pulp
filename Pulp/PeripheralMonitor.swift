@@ -14,6 +14,7 @@ final class PeripheralMonitor: NSObject {
     private var central: CBCentralManager?
     private var peripherals: [UUID: CBPeripheral] = [:]
     private var gattLevels: [String: Int] = [:]
+    private var profiled: [BluetoothDeviceBattery] = []
     private var connectObserver: IOBluetoothUserNotification?
     private var disconnectObservers: [String: IOBluetoothUserNotification] = [:]
     private var slowRefresh: Task<Void, Never>?
@@ -53,6 +54,18 @@ final class PeripheralMonitor: NSObject {
             for level in levels where !level.isNotifying { peripheral.readValue(for: level) }
         }
         update()
+        // Only headphones need the report, so nothing is launched without them.
+        guard central?.state == .poweredOn, connectedDevices.contains(where: { $0.deviceClassMajor == kBluetoothDeviceClassMajorAudio })
+        else { return }
+        Task {
+            guard let report = await SystemProfiler.report("SPBluetoothDataType") else { return }
+            profiled = BluetoothDeviceBattery.devices(profilerJSON: report)
+            update()
+        }
+    }
+
+    private var connectedDevices: [IOBluetoothDevice] {
+        (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
     }
 
     private func update() {
@@ -64,7 +77,7 @@ final class PeripheralMonitor: NSObject {
         if connectObserver == nil {
             connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
         }
-        let connected = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
+        let connected = connectedDevices
         for device in connected {
             let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
             if disconnectObservers[id] == nil {
@@ -79,6 +92,7 @@ final class PeripheralMonitor: NSObject {
     private func publish(_ connected: [IOBluetoothDevice]) {
         onChange(BluetoothDeviceBattery.roster(
             connected: connected.map(BluetoothDeviceBattery.init(device:)),
+            profiler: profiled,
             hid: IORegistry.properties(ofClass: "AppleDeviceManagementHIDEventService")
                 .compactMap(BluetoothDeviceBattery.init(hidService:)),
             gatt: gattLevels
@@ -115,7 +129,7 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
             peripherals = [:]
             gattLevels = [:]
         }
-        update()
+        refresh()
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
@@ -156,21 +170,12 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
 
 private extension BluetoothDeviceBattery {
     init(device: IOBluetoothDevice) {
-        // Private selectors. Guarded, so if Apple removes them the level is simply unknown.
-        func level(_ key: String) -> Int? {
-            guard device.responds(to: NSSelectorFromString(key)) else { return nil }
-            return Self.validLevel((device.value(forKey: key) as? NSNumber)?.intValue)
-        }
         let name = device.name ?? String(localized: "Bluetooth Device")
         let named = Kind(name: name)
         self.init(
             id: Self.normalizedID(device.addressString ?? name),
             name: name,
-            kind: named == .other ? Kind(majorClass: device.deviceClassMajor, minorClass: device.deviceClassMinor) : named,
-            main: level("batteryPercentSingle") ?? level("batteryPercentCombined"),
-            left: level("batteryPercentLeft"),
-            right: level("batteryPercentRight"),
-            chargingCase: level("batteryPercentCase")
+            kind: named == .other ? Kind(majorClass: device.deviceClassMajor, minorClass: device.deviceClassMinor) : named
         )
     }
 }

@@ -16,7 +16,7 @@ nonisolated struct BluetoothDeviceBattery: Sendable, Equatable, Identifiable {
 }
 
 nonisolated extension BluetoothDeviceBattery {
-    /// IOBluetooth and some firmware report 0 for "don't know".
+    /// Some firmware reports 0 for "don't know".
     static func validLevel(_ value: Int?) -> Int? { value.flatMap { (1...100).contains($0) ? $0 : nil } }
 
     /// Magic Keyboard, Mouse and Trackpad, from `AppleDeviceManagementHIDEventService`.
@@ -28,18 +28,41 @@ nonisolated extension BluetoothDeviceBattery {
         self.init(id: Self.normalizedID(address ?? name), name: name, kind: Kind(name: name), main: level)
     }
 
+    /// AirPods and Beats, from `system_profiler SPBluetoothDataType -json`.
+    static func devices(profilerJSON data: Data) -> [Self] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let controllers = root["SPBluetoothDataType"] as? [[String: Any]]
+        else { return [] }
+        let connected = controllers.flatMap { $0["device_connected"] as? [[String: Any]] ?? [] }.flatMap { $0 }
+        return connected.compactMap { name, value in
+            guard let properties = value as? [String: Any], let address = properties["device_address"] as? String
+            else { return nil }
+            // Written as "64%".
+            func level(_ part: String) -> Int? {
+                validLevel((properties["device_batteryLevel" + part] as? String).flatMap { Int($0.filter(\.isNumber)) })
+            }
+            return Self(id: normalizedID(address), name: name, main: level("Main"), left: level("Left"),
+                        right: level("Right"), chargingCase: level("Case"))
+        }
+    }
+
     /// IOBluetooth writes `aa-bb-cc`, the registry `AA:BB:CC`.
     static func normalizedID(_ address: String) -> String {
         address.lowercased().replacing(":", with: "-")
     }
 
-    /// Combines the three sources into one list of connected devices.
+    /// Combines all sources into one list of connected devices.
     /// `connected` decides who is on the list, so a device disappears as soon as it disconnects.
     /// `gatt` is keyed by name because CoreBluetooth hides hardware addresses.
-    static func roster(connected: [Self], hid: [Self], gatt: [String: Int]) -> [Self] {
+    static func roster(connected: [Self], profiler: [Self], hid: [Self], gatt: [String: Int]) -> [Self] {
         let registry = Dictionary(hid.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let profiled = Dictionary(profiler.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var result = connected.map { device in
             var device = device
+            if let levels = profiled[device.id] {
+                (device.main, device.left, device.right, device.chargingCase)
+                    = (levels.main, levels.left, levels.right, levels.chargingCase)
+            }
             if device.level == nil { device.main = registry[device.id]?.main ?? validLevel(gatt[device.name]) }
             if device.kind == .other { device.kind = registry[device.id]?.kind ?? Kind(name: device.name) }
             return device

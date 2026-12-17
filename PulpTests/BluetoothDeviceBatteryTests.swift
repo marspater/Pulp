@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 struct BluetoothDeviceBatteryTests {
@@ -26,7 +27,7 @@ struct BluetoothDeviceBatteryTests {
     @Test func rosterFillsLevelsFromRegistryThenGATT() {
         let roster = Device.roster(
             connected: [Device(id: "m", name: "Gaming Mouse"), Device(id: "k", name: "Desk Keyboard")],
-            hid: [Device(id: "k", name: "Magic Keyboard", kind: .keyboard, main: 90)],
+            profiler: [], hid: [Device(id: "k", name: "Magic Keyboard", kind: .keyboard, main: 90)],
             gatt: ["Gaming Mouse": 55, "Desk Keyboard": 1]
         )
         #expect(roster.map(\.id) == ["m", "k"])
@@ -34,17 +35,36 @@ struct BluetoothDeviceBatteryTests {
         #expect(roster.map(\.kind) == [.mouse, .keyboard])
     }
 
+    @Test func airPodsLevelsComeFromTheSystemReport() {
+        let json = """
+        {"SPBluetoothDataType": [{
+            "device_connected": [
+                {"AirPods": {"device_address": "AA:BB:CC:00:11:22", "device_batteryLevelLeft": "72%",
+                             "device_batteryLevelRight": "80%", "device_batteryLevelCase": "0%"}},
+                {"Mouse": {"device_address": "AA:BB:CC:00:11:33"}}, {"Broken": "text"}],
+            "device_not_connected": [{"Old": {"device_address": "AA:BB:CC:00:11:44", "device_batteryLevelMain": "5%"}}]
+        }]}
+        """
+        let reported = Device.devices(profilerJSON: Data(json.utf8))
+        #expect(reported.map(\.id).sorted() == ["aa-bb-cc-00-11-22", "aa-bb-cc-00-11-33"])
+        let roster = Device.roster(
+            connected: [Device(id: "aa-bb-cc-00-11-22", name: "My AirPods", kind: .earbuds)],
+            profiler: reported, hid: [], gatt: [:])
+        #expect(roster == [Device(id: "aa-bb-cc-00-11-22", name: "My AirPods", kind: .earbuds, left: 72, right: 80)])
+        #expect(Device.devices(profilerJSON: Data("nonsense".utf8)).isEmpty)
+    }
+
     @Test func disconnectedDevicesLeaveTheRoster() {
         let gatt = ["Gaming Mouse": 55]
         let mouse = Device(id: "m", name: "Gaming Mouse")
-        #expect(Device.roster(connected: [mouse], hid: [], gatt: gatt).count == 1)
-        #expect(Device.roster(connected: [], hid: [], gatt: gatt).isEmpty)
+        #expect(Device.roster(connected: [mouse], profiler: [], hid: [], gatt: gatt).count == 1)
+        #expect(Device.roster(connected: [], profiler: [], hid: [], gatt: gatt).isEmpty)
     }
 
     @Test func deviceWithoutBatteryIsListedLast() {
         let roster = Device.roster(
             connected: [Device(id: "s", name: "Speaker"), Device(id: "a", name: "AirPods", left: 100)],
-            hid: [], gatt: ["Speaker": 0])
+            profiler: [], hid: [], gatt: ["Speaker": 0])
         #expect(roster.map(\.id) == ["a", "s"])
         #expect(roster.last?.level == nil)
     }

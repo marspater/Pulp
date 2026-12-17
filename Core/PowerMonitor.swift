@@ -5,6 +5,7 @@ import IOKit.ps
 /// Reads the battery. An actor, so registry reads stay off the main thread.
 actor PowerMonitor {
     private var cachedHealth: (value: BatteryHealth, date: Date)?
+    private var healthLookup: Task<BatteryHealth?, Never>?
 
     func snapshot() throws(PowerMonitorError) -> BatterySnapshot {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
@@ -23,10 +24,14 @@ actor PowerMonitor {
     /// launches `system_profiler`. Only call it when the figure is about to be displayed.
     func officialHealth() async -> BatteryHealth? {
         if let cachedHealth, cachedHealth.date.timeIntervalSinceNow > -86_400 { return cachedHealth.value }
-        guard let data = await Self.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"]),
-              let health = BatteryHealth(profilerJSON: data)
-        else { return nil }
-        cachedHealth = (health, .now)
+        // Shared, and not cancelled with the caller: closing the panel early doesn't waste the launch.
+        let lookup = healthLookup ?? Task {
+            await Self.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"]).flatMap(BatteryHealth.init(profilerJSON:))
+        }
+        healthLookup = lookup
+        let health = await lookup.value
+        healthLookup = nil
+        if let health { cachedHealth = (health, .now) }
         return health
     }
 

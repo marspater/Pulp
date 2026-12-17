@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Every animation in the app, so that everything has the same weight.
-/// With Reduce Motion on, all of them become one short cross-fade.
+/// With Reduce Motion on, all of them become one short ease-out without bounce.
 enum MotionTokens {
     /// Cards and pop-ups arriving.
     static var arrive: Animation { resolve(.spring(duration: 0.5, bounce: 0.32)) }

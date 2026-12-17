@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
         self?.settingsScene.environment.openSettings()
     }
+    private var isDisplayAsleep = false
     private lazy var popUp: PopUpController = PopUpController(model: model) { [weak self] in self?.statusItem.open() }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -34,6 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onEvent = { [weak self] in self?.announce($0) }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(displayWentToSleep), name: NSWorkspace.screensDidSleepNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(displayWokeUp), name: NSWorkspace.screensDidWakeNotification, object: nil)
         #if DEBUG
         if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
@@ -46,9 +49,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func announce(_ event: PowerEvent) {
-        if settings.playsSounds { event.playSound() }
-        // With the panel open, its own fruit reacts.
-        if settings.showsPopUp, !statusItem.isOpen { popUp.show(event) }
+        // Nobody is looking while the display sleeps. Notification Center keeps the event for later.
+        if !isDisplayAsleep {
+            if settings.playsSounds { event.playSound() }
+            // With the panel open, its own fruit reacts.
+            if settings.showsPopUp, !statusItem.isOpen { popUp.show(event) }
+        }
         if settings.sendsNotifications, event.isNotable {
             Task { await Notifier.send(event, snapshot: model.snapshot, asBanner: !settings.showsPopUp) }
         }
@@ -56,7 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Nothing may draw while nobody can see it.
     @objc private func displayWentToSleep() {
+        isDisplayAsleep = true
         popUp.hide()
         statusItem.close(animated: false)
     }
+
+    @objc private func displayWokeUp() { isDisplayAsleep = false }
 }

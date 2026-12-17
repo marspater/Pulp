@@ -50,6 +50,9 @@ struct CitrusRing: View {
                 .overlay {
                     if isCharging, detailed, !reduceMotion { Sheen().mask { segments(Double(level ?? 0)) } }
                 }
+                // A new identity per level makes the old slice fade into the new one instead of growing.
+                .id(reduceMotion ? level : nil)
+                .transition(.opacity)
         }
         .frame(width: diameter, height: diameter)
         .animation(MotionTokens.pour, value: level)

@@ -43,10 +43,24 @@ final class PeripheralMonitor: NSObject {
         central = nil
     }
 
+    /// Reads everything again, including devices that don't announce changes.
     func refresh() {
+        for peripheral in peripherals.values where peripheral.state == .connected {
+            let levels = (peripheral.services ?? []).flatMap { $0.characteristics ?? [] }
+                .filter { $0.uuid == Self.batteryLevel }
+            // Nothing found yet means that discovery failed, so this is also the retry.
+            if levels.isEmpty { peripheral.discoverServices([Self.batteryService]) }
+            for level in levels where !level.isNotifying { peripheral.readValue(for: level) }
+        }
+        update()
+    }
+
+    private func update() {
+        // Stopped. A late callback must not touch the list of the next monitor.
+        guard let central else { return }
         // IOBluetooth blocks the calling thread while macOS asks for access. CoreBluetooth doesn't, so it goes first,
         // and nothing here touches IOBluetooth until it reports that Bluetooth is on and allowed.
-        guard central?.state == .poweredOn else { return onChange([]) }
+        guard central.state == .poweredOn else { return onChange([]) }
         if connectObserver == nil {
             connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
         }
@@ -58,7 +72,7 @@ final class PeripheralMonitor: NSObject {
                     forDisconnectNotification: self, selector: #selector(deviceDisconnected))
             }
         }
-        readBatteryServices()
+        readBatteryServices(central)
         publish(connected)
     }
 
@@ -81,12 +95,11 @@ final class PeripheralMonitor: NSObject {
 
     @objc private func deviceDisconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         disconnectObservers.removeValue(forKey: BluetoothDeviceBattery.normalizedID(device.addressString ?? ""))?.unregister()
-        refresh()
+        update()
     }
 
     /// Third-party Low Energy devices: the standard Battery Service, which also pushes changes.
-    private func readBatteryServices() {
-        guard let central else { return }
+    private func readBatteryServices(_ central: CBCentralManager) {
         for peripheral in central.retrieveConnectedPeripherals(withServices: [Self.batteryService])
         where peripherals[peripheral.identifier] == nil {
             peripherals[peripheral.identifier] = peripheral
@@ -102,7 +115,7 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
             peripherals = [:]
             gattLevels = [:]
         }
-        refresh()
+        update()
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
@@ -115,7 +128,7 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?) {
         forget(peripheral)
-        refresh()
+        update()
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: (any Error)?) {
@@ -132,7 +145,7 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: (any Error)?) {
         guard let name = peripheral.name, let byte = characteristic.value?.first, gattLevels[name] != Int(byte) else { return }
         gattLevels[name] = Int(byte)
-        refresh()
+        update()
     }
 
     private func forget(_ peripheral: CBPeripheral) {

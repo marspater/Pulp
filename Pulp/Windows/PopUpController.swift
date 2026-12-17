@@ -32,9 +32,10 @@ final class PopUpController {
             withAnimation(MotionTokens.morph) { state.event = event }
             state.count += 1
         } else {
+            guard let frame = frame() else { return }
             state = PopUpState(event: event)
             self.state = state
-            panel.setFrame(frame(), display: false)
+            panel.setFrame(frame, display: false)
             panel.present(PopUpView(model: model, state: state) { [weak self] in
                 self?.hide()
                 self?.onClick()
@@ -44,17 +45,23 @@ final class PopUpController {
         timeline = Task {
             do {
                 withAnimation(MotionTokens.arrive) { state.isShown = true }
-                try await Task.sleep(for: .milliseconds(320))
+                try await pause(.milliseconds(320))
                 if state.count == 0 { state.count = 1 }
                 withAnimation(MotionTokens.arrive) { state.isExpanded = true }
-                try await Task.sleep(for: .seconds(4.5))
+                try await pause(.seconds(4.5))
                 withAnimation(MotionTokens.leave) { state.isExpanded = false }
-                try await Task.sleep(for: .milliseconds(240))
+                try await pause(.milliseconds(240))
                 withAnimation(MotionTokens.leave) { state.isShown = false }
-                try await Task.sleep(for: .milliseconds(320))
+                try await pause(.milliseconds(320))
                 tearDown()
             } catch {}
         }
+    }
+
+    /// A sleep that had already ended when a newer event cancelled its timeline doesn't throw by itself.
+    private func pause(_ duration: Duration) async throws {
+        try await Task.sleep(for: duration)
+        try Task.checkCancellation()
     }
 
     func hide() {
@@ -67,8 +74,8 @@ final class PopUpController {
         state = nil
     }
 
-    private func frame() -> NSRect {
-        let bounds = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+    private func frame() -> NSRect? {
+        guard let bounds = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { return nil }
         let size = panel.frame.size
         let x = switch model.settings.popUpPosition {
         case .topLeft, .bottomLeft: bounds.minX

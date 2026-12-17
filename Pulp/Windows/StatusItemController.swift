@@ -23,6 +23,9 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         size: NSSize(width: BrandTheme.panelWidth + margin * 2, height: 700), acceptsKey: true)
     private var presence = Presence()
     private var clickMonitor: Any?
+    private var isOpenedFromCode = false
+    /// When a panel opened from code last closed.
+    private var closedFromCode: ContinuousClock.Instant?
     private var glyphTask: Task<Void, Never>?
 
     var isOpen: Bool { presence.isShown }
@@ -46,7 +49,9 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     /// Opens the panel from code: a click on a pop-up, or opening the app again while the icon is hidden.
     func open() {
         // Only a real click starts a session. Without one, `close` dismisses directly.
-        if !isOpen { present() }
+        guard !isOpen else { return }
+        isOpenedFromCode = true
+        present()
     }
 
     func close(animated: Bool = true) {
@@ -60,8 +65,16 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     // MARK: Expanded interface
 
     func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) {
-        // Already open from code: the click means close.
-        if isOpen { close() } else { present() }
+        // A panel opened from code has no session, so a click on the icon both closes it and begins one.
+        // That click meant close, whichever of the two arrives first.
+        let justClosed = closedFromCode.map { $0.duration(to: .now) < .milliseconds(300) } ?? false
+        if isOpen || justClosed {
+            expandedInterfaceSession.cancel()
+            close()
+        } else {
+            isOpenedFromCode = false
+            present()
+        }
     }
 
     func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
@@ -69,10 +82,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     }
 
     private func present() {
+        guard let frame = frame() else { return }
         onOpen()
         let presence = Presence()
         self.presence = presence
-        panel.setFrame(frame(), display: false)
+        panel.setFrame(frame, display: false)
         panel.present(PanelView(model: model, presence: presence, margin: Self.margin) { [weak self] action in
             self?.close()
             switch action {
@@ -91,6 +105,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         clickMonitor = nil
         let presence = presence
         guard presence.isShown else { return }
+        closedFromCode = isOpenedFromCode ? .now : nil
         withAnimation(animated ? MotionTokens.leave : nil, completionCriteria: .removed) {
             presence.isShown = false
         } completion: { [weak self] in
@@ -100,9 +115,9 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
     }
 
-    /// Centred under the icon, on whichever display it was clicked.
-    private func frame() -> NSRect {
-        let screen = item.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens[0]
+    /// Centred under the icon, on whichever display it was clicked. Nil without any display.
+    private func frame() -> NSRect? {
+        guard let screen = item.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
         var frame = NSRect(origin: .zero, size: panel.frame.size)
         var anchor = NSRect(x: screen.visibleFrame.maxX, y: screen.visibleFrame.maxY, width: 0, height: 0)
         if item.isVisible, let button = item.button, let window = button.window {

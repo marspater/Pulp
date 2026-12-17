@@ -1,1960 +1,2103 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%lld%% Remaining": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% verbleiben"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "–" : {
+
+    },
+    "**%@** until empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** bis leer"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restante: %lld%%"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** hasta agotar"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restante: %lld%%"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** hasta agotarse"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% restants"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** jusqu'à épuisement"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimangono %lld%%"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** fino a esaurimento"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%%残っています"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電が無くなるまで %@"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% resterend"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ totdat de batterij leeg is"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pozostało %lld%%"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ do wyczerpania"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% Restante"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** até esgotar"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% Restante"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**%@** até esgotar"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% Осталось"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заряда хватит на %@"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% ostáva"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ do vybitia"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preostalo %lld%%"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dokler se baterija ne sprazni"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩余电量 %lld%%"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kaldı"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩餘電量 %lld%%"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余可用 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩餘可用 %@"
           }
         }
       }
     },
-    "**%@** until empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** bis leer"
+    "%lld%%" : {
+
+    },
+    "%lld%% Remaining" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% verbleiben"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** hasta agotar"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restante: %lld%%"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** hasta agotarse"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restante: %lld%%"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** jusqu'à épuisement"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% restants"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** fino a esaurimento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimangono %lld%%"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電が無くなるまで %@"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%残っています"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ totdat de batterij leeg is"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% resterend"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ do wyczerpania"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało %lld%%"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** até esgotar"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% Restante"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%@** até esgotar"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% Restante"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряда хватит на %@"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% Осталось"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ do vybitia"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% ostáva"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ dokler se baterija ne sprazni"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preostalo %lld%%"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ kaldı"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余电量 %lld%%"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩余可用 %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩餘可用 %@"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩餘電量 %lld%%"
           }
         }
       }
     },
-    "About": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über"
+    "About" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acerca de"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acerca de"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Informazioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "情報"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Over"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sobre"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sobre"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "О приложении"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О приложении"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O aplikácii"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aplikácii"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Več o"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Več o"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hakkında"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hakkında"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关于"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "關於"
-          }
-        }
-      }
-    },
-    "Calculating...": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berechne..."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calculando..."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calculando..."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calcul en cours..."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calcolo in corso..."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "計算中..."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aan het rekenen..."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obliczanie..."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calculando..."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Calcular..."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Идёт рассчёт..."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prebieha výpočet..."
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Računanje..."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hesaplanıyor..."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在计算..."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在計算..."
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
           }
         }
       }
     },
-    "Charge Limit Alert": {
-      "extractionState": "manual"
+    "Allow Bluetooth for Pulp in System Settings." : {
+      "comment" : "A message to prompt the user to allow Bluetooth in System Settings.",
+      "isCommentAutoGenerated" : true
     },
-    "Charger Removed": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ladegerät entfernt"
+    "Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license." : {
+      "comment" : "A description of the copyright and license of the app.",
+      "isCommentAutoGenerated" : true
+    },
+    "Battery" : {
+      "comment" : "The name of the battery-related section in the panel.",
+      "isCommentAutoGenerated" : true
+    },
+    "BatteryBoi" : {
+      "comment" : "The name of the original app that Pulp is based on.",
+      "isCommentAutoGenerated" : true
+    },
+    "Bluetooth Device" : {
+      "comment" : "Name of a generic Bluetooth device.",
+      "isCommentAutoGenerated" : true
+    },
+    "Bottom Left" : {
+      "comment" : "Display name for the bottom left pop-up position.",
+      "isCommentAutoGenerated" : true
+    },
+    "Bottom Right" : {
+      "comment" : "Title of a popup position option.",
+      "isCommentAutoGenerated" : true
+    },
+    "Calculating..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechne..."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargador retirado"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando..."
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargador retirado"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando..."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chargeur retiré"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul en cours..."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caricatore rimosso"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolo in corso..."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電器が取り外されました"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算中..."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oplader Verwijderd"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan het rekenen..."
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ładowarka odłączona"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obliczanie..."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carregador Removido"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando..."
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carregador Retirado"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Calcular..."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зарядное устройство удалено"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт рассчёт..."
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nabíjačka odstránená"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prebieha výpočet..."
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napajalnik odstranjen"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Računanje..."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şarj Aleti Çıkarıldı"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplanıyor..."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充电结束"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在计算..."
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電結束"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在計算..."
           }
         }
       }
     },
-    "Charging Complete": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ladevorgang abgeschlossen"
+    "Case %lld%%" : {
+      "comment" : "Text displayed in a list of battery statuses. The argument is the charging status.",
+      "isCommentAutoGenerated" : true
+    },
+    "Charge Limit Alert" : {
+      "extractionState" : "manual"
+    },
+    "Charger" : {
+      "comment" : "A label for the charger's wattage.",
+      "isCommentAutoGenerated" : true
+    },
+    "Charger Removed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladegerät entfernt"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga completa"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargador retirado"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga completa"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargador retirado"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charge complète"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargeur retiré"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carica completata"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricatore rimosso"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電済み"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電器が取り外されました"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opladen Gereed"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oplader Verwijderd"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ładowanie zakończone"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ładowarka odłączona"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga Completa"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregador Removido"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga Completa"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregador Retirado"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зарядка завершена"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарядное устройство удалено"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nabíjanie dokončené"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabíjačka odstránená"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polnjenje končano"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napajalnik odstranjen"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şarj Tamamlandı"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarj Aleti Çıkarıldı"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电量已满"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充电结束"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "電量已滿"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電結束"
           }
         }
       }
     },
-    "Charging...": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lädt..."
+    "Charging Complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladevorgang abgeschlossen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargando..."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga completa"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargando..."
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga completa"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En charge..."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge complète"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In carica..."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica completata"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電中..."
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電済み"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laden..."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladen Gereed"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ładowanie..."
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ładowanie zakończone"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carregando..."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga Completa"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Carregar..."
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga Completa"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зарядка.."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарядка завершена"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nabíjanie..."
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabíjanie dokončené"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polnjenje..."
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polnjenje končano"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şarj oluyor..."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarj Tamamlandı"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在充电..."
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电量已满"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在充電..."
-          }
-        }
-      }
-    },
-    "Consider unplugging to preserve battery health.": {
-      "extractionState": "manual"
-    },
-    "Cycle Count": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anzahl Ladezyklen"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aantal laadcycli"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Количество циклов зарядки"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Počet cyklov"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Število ciklov"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Döngü Sayısı"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电池循环"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "電池循環"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電量已滿"
           }
         }
       }
     },
-    "Disabled": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deaktiviert"
+    "Charging..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt..."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deshabilitado"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando..."
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando..."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivé"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En charge..."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disabilitato"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In carica..."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無効"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充電中..."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uitgeschakeld"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden..."
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyłączone"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ładowanie..."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desativado"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando..."
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desativado"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Carregar..."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выключено"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарядка.."
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vypnuté"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabíjanie..."
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Onemogočeno"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polnjenje..."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Devre Dışı"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarj oluyor..."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "禁用"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在充电..."
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "禁用"
-          }
-        }
-      }
-    },
-    "Empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vacío"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vacío"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vide"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuno"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "なし"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leeg"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pusty"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vazio"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vazio"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пусто"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prázdne"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prazno"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Boş"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在充電..."
           }
         }
       }
     },
-    "Fully charged at **%@**.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vollständig geladen um **%@**."
+    "Consider unplugging to preserve battery health." : {
+      "extractionState" : "manual"
+    },
+    "Cycle Count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Ladezyklen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Completamente cargado a las **%@**."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aantal laadcycli"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga completa a las **%@**."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество циклов зарядки"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Complètement chargé à **%@**."
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet cyklov"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Completamente carico alle **%@**."
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Število ciklov"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ に充電完了"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Döngü Sayısı"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volledig opgeladen om %@."
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池循环"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pełne naładowanie o %@."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga completa às **%@**."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Totalmente carregado às **%@**."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Батарея будет заряжена к **%@**."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plne nabité o %@."
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napolnjeno ob %@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saat %@' de tam şarj oldu."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已于 %@ 完成充电."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已於 %@ 充滿."
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電池循環"
           }
         }
       }
     },
-    "Hidden": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verborgen"
+    "Details" : {
+      "comment" : "A button that displays the details of a device.",
+      "isCommentAutoGenerated" : true
+    },
+    "Disabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktiviert"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрыть"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshabilitado"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skryté"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gizli"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabilitato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無効"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgeschakeld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuté"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onemogočeno"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devre Dışı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁用"
           }
         }
       }
     },
-    "High temperatures can deplete your battery more quickly and cause long-term damage.": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoge temperaturen kunnen je batterij sneller leegmaken en langdurige schade veroorzaken."
+    "Empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Высокая температура может быстрее истощать аккумулятор и вызывать его деградацию в долгосрочной перспективе."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vysoké teploty môžu batériu rýchlejšie vybiť a spôsobiť dlhodobé poškodenie."
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yüksek sıcaklıklar bataryanızı daha hızlı tüketebilir ve uzun vadede zarar verebilir."
-          }
-        }
-      }
-    },
-    "Low Battery Alert": {
-      "extractionState": "manual"
-    },
-    "Menu Bar Icon": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menüleistensymbol"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vide"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícono de la Barra de Menú"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícono de la Barra de Menú"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icône de la barre de menu"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icona della Barra del Menu"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusty"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバーアイコン"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazio"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menubalk Icoon"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazio"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícone da Barra de Menu"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пусто"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícone da Barra de Menu"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prázdne"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Значок в строке меню"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prazno"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ikona v lište"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu Bar ikona"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menü Çubuğu Simgesi"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "菜单栏图标"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工具列圖示"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
           }
         }
       }
     },
-    "No Battery Information": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geen informatie over accu"
+    "Fully charged at **%@**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständig geladen um **%@**."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет информации о батареи"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completamente cargado a las **%@**."
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žiadne informácie o batérii"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga completa a las **%@**."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pil Bilgisi Yok"
-          }
-        }
-      }
-    },
-    "Notifications": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benachrichtigungen"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complètement chargé à **%@**."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notificaciones"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completamente carico alle **%@**."
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notificaciones"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に充電完了"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notifiche"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volledig opgeladen om %@."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通知"
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pełne naładowanie o %@."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berichten"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga completa às **%@**."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notificações"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalmente carregado às **%@**."
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notificações"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Батарея будет заряжена к **%@**."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уведомления"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plne nabité o %@."
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hlásenia"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napolnjeno ob %@."
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obvestila"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat **%@** itibarıyla tam şarj olacak."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bildirimler"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计 **%@** 充满电。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通知设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通知設定"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預計 **%@** 充滿電。"
           }
         }
       }
     },
-    "Overheating": {
-      "extractionState": "manual",
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oververhitting"
+    "General" : {
+      "comment" : "The name of the settings tab for general settings.",
+      "isCommentAutoGenerated" : true
+    },
+    "Hidden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verborgen"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перегрев"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prehrievanie"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryté"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aşırı Isınma"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli"
           }
         }
       }
     },
-    "Percentage": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prozentsatz"
+    "High temperatures can deplete your battery more quickly and cause long-term damage." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoge temperaturen kunnen je batterij sneller leegmaken en langdurige schade veroorzaken."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porcentaje"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокая температура может быстрее истощать аккумулятор и вызывать его деградацию в долгосрочной перспективе."
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porcentaje"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vysoké teploty môžu batériu rýchlejšie vybiť a spôsobiť dlhodobé poškodenie."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pourcentage"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Percentuale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パーセンテージ"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procent"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porcentagem"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Percentagem"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Процент"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Percento"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procenti"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yüzde"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "百分比"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "百分比"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek sıcaklıklar bataryanızı daha hızlı tüketebilir ve uzun vadede zarar verebilir."
           }
         }
       }
     },
-    "Quit": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beenden"
+    "Holding at %lld%% to protect the battery." : {
+      "comment" : "Text displayed in a notification when the battery is charging. The argument is the battery level.",
+      "isCommentAutoGenerated" : true
+    },
+    "Launch at Login" : {
+      "comment" : "A toggle that allows the user to choose whether the app should launch automatically when the computer starts.",
+      "isCommentAutoGenerated" : true
+    },
+    "Left %lld%%" : {
+      "comment" : "Battery status information for a Bluetooth device.",
+      "isCommentAutoGenerated" : true
+    },
+    "Low Battery Alert" : {
+      "extractionState" : "manual"
+    },
+    "Low Device Alert" : {
+      "comment" : "A label for the low device alert setting.",
+      "isCommentAutoGenerated" : true
+    },
+    "Low Power Mode" : {
+      "comment" : "A label that indicates the device is in low power mode.",
+      "isCommentAutoGenerated" : true
+    },
+    "Maximum Capacity" : {
+      "comment" : "A label for the maximum capacity of a battery.",
+      "isCommentAutoGenerated" : true
+    },
+    "Menu Bar Icon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleistensymbol"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salir"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ícono de la Barra de Menú"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salir"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ícono de la Barra de Menú"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitter"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône de la barre de menu"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esci"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icona della Barra del Menu"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "終了"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーアイコン"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afsluiten"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menubalk Icoon"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyjdź"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ícone da Barra de Menu"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sair"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ícone da Barra de Menu"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sair"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок в строке меню"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выйти"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikona v lište"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ukončiť"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Bar ikona"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Izhod"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Çubuğu Simgesi"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çıkış"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏图标"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "退出"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "退出"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具列圖示"
           }
         }
       }
     },
-    "Sound Effects": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soundeffekte"
+    "No Battery" : {
+      "comment" : "A placeholder text that appears when the user has no battery information.",
+      "isCommentAutoGenerated" : true
+    },
+    "No Battery Information" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen informatie over accu"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Efectos de Sonido"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет информации о батареи"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Efectos de Sonido"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadne informácie o batérii"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effets sonores"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effetti Sonori"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サウンドエフェクト"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geluideffecten"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Efeitos Sonoros"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Efeitos Sonoros"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Звуковые эффекты"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zvuky"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zvočni učinki"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ses Efektleri"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音效设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音效設定"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pil Bilgisi Yok"
           }
         }
       }
     },
-    "Time": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeit"
+    "No Connected Devices" : {
+      "comment" : "A description of the state when a user has no connected devices.",
+      "isCommentAutoGenerated" : true
+    },
+    "Not Charging" : {
+      "comment" : "Headline for a battery state where the battery is not charging.",
+      "isCommentAutoGenerated" : true
+    },
+    "Notifications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiempo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiempo"
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temps"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "時間"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tijd"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czas"
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlásenia"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Время"
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obvestila"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "​Čas"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimler"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čas"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知设置"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süre"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可用时间"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可用時間"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知設定"
           }
         }
       }
     },
-    "Time to grab the cable!": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeit, das Kabel zu holen!"
+    "On Battery" : {
+      "comment" : "The headline for the battery status when the battery is discharging.",
+      "isCommentAutoGenerated" : true
+    },
+    "Open Pulp again to get to the panel." : {
+      "comment" : "A footnote displayed in the Settings app's General tab.",
+      "isCommentAutoGenerated" : true
+    },
+    "Overheating" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oververhitting"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Hora de coger el cable!"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перегрев"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Hora de buscar el cable!"
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehrievanie"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il est temps de prendre le câble!"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "È ora di prendere il cavo!"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ケーブルに繋ぐ時間です！"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tijd om op te laden!"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czas podłączyć ładowarkę!"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora de pegar o cabo!"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora de pegar no cabo!"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пора искать зарядное устройство!"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čas pripojiť kábel!"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Čas je da vzameš kabel!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şarj kablosunu takma zamanı!"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请连接电源!"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請連接電源!"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşırı Isınma"
           }
         }
       }
     },
-    "Your battery is fully charged.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Akku ist vollständig geladen."
+    "Percentage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozentsatz"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu batería está completamente cargada."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje"
           }
         },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu batería está completamente cargada."
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre batterie est complètement chargée."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourcentage"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La tua batteria è completamente carica."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentuale"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バッテリーは完全に充電されています。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パーセンテージ"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De batterij is volledig opgeladen."
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procent"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twoja bateria jest w pełni naładowana."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentagem"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sua bateria está completamente carregada."
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentagem"
           }
         },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A sua bateria está totalmente carregada."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процент"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Батарея полностью заряжена."
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percento"
           }
         },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batéria je plne nabitá."
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procenti"
           }
         },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tvoja baterija je napolnjena."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüzde"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piliniz tamamen şarj oldu."
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百分比"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "您的Mac电量已满."
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百分比"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "comment" : "A label for the position of the pop-up.",
+      "isCommentAutoGenerated" : true
+    },
+    "Quit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "您的Mac電量已滿."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afsluiten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjdź"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončiť"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izhod"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        }
+      }
+    },
+    "Right %lld%%" : {
+      "comment" : "Battery level for a device.",
+      "isCommentAutoGenerated" : true
+    },
+    "Send to Notification Center" : {
+      "comment" : "A toggle that enables or disables sending notifications.",
+      "isCommentAutoGenerated" : true
+    },
+    "Settings..." : {
+      "comment" : "A button that opens the system settings.",
+      "isCommentAutoGenerated" : true
+    },
+    "Show Bluetooth Devices" : {
+      "comment" : "A label for a toggle that shows Bluetooth devices.",
+      "isCommentAutoGenerated" : true
+    },
+    "Show Pop-Up" : {
+      "comment" : "A toggle that enables or disables pop-up notifications.",
+      "isCommentAutoGenerated" : true
+    },
+    "Sound Effects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soundeffekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos de Sonido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos de Sonido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effets sonores"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effetti Sonori"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンドエフェクト"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geluideffecten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeitos Sonoros"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeitos Sonoros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звуковые эффекты"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuky"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvočni učinki"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses Efektleri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音效设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音效設定"
+          }
+        }
+      }
+    },
+    "Source Code" : {
+      "comment" : "A link to the source code for the app.",
+      "isCommentAutoGenerated" : true
+    },
+    "Temperature" : {
+      "comment" : "The name of the temperature of a device.",
+      "isCommentAutoGenerated" : true
+    },
+    "This Mac" : {
+
+    },
+    "Time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "​Čas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用時間"
+          }
+        }
+      }
+    },
+    "Time to grab the cable!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit, das Kabel zu holen!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hora de coger el cable!"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hora de buscar el cable!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est temps de prendre le câble!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ora di prendere il cavo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ケーブルに繋ぐ時間です！"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd om op te laden!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas podłączyć ładowarkę!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de pegar o cabo!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de pegar no cabo!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пора искать зарядное устройство!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas pripojiť kábel!"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas je da vzameš kabel!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarj kablosunu takma zamanı!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请连接电源!"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請連接電源!"
+          }
+        }
+      }
+    },
+    "Top" : {
+
+    },
+    "Top Left" : {
+      "comment" : "Text for the top left position of the popup.",
+      "isCommentAutoGenerated" : true
+    },
+    "Top Right" : {
+
+    },
+    "Version %@" : {
+      "comment" : "A label showing the current version of the app. The argument is the version number of the app. The argument is the string “CFBundleShortVersionString” or the string “”.",
+      "isCommentAutoGenerated" : true
+    },
+    "Your battery is fully charged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Akku ist vollständig geladen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu batería está completamente cargada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu batería está completamente cargada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre batterie est complètement chargée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua batteria è completamente carica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バッテリーは完全に充電されています。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De batterij is volledig opgeladen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja bateria jest w pełni naładowana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua bateria está completamente carregada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua bateria está totalmente carregada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Батарея полностью заряжена."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batéria je plne nabitá."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoja baterija je napolnjena."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piliniz tamamen şarj oldu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的Mac电量已满."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的Mac電量已滿."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.1"
 }

@@ -4,7 +4,7 @@ import IOBluetooth
 
 /// Batteries of connected Bluetooth devices.
 ///
-/// On the main actor because IOBluetooth is not thread-safe and delivers its notifications on the main run loop.
+/// On the main actor because IOBluetooth is not thread-safe. Its notifications arrive on a private background queue.
 /// Creating one makes macOS ask for Bluetooth access.
 final class PeripheralMonitor: NSObject {
     private static let batteryService = CBUUID(string: "180F")
@@ -99,17 +99,20 @@ final class PeripheralMonitor: NSObject {
         ))
     }
 
-    @objc private func deviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        Task {
+    @objc private nonisolated func deviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        Task { @MainActor in
             // Right after connecting, the battery level isn't there yet.
             try? await Task.sleep(for: .seconds(3))
             refresh()
         }
     }
 
-    @objc private func deviceDisconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        disconnectObservers.removeValue(forKey: BluetoothDeviceBattery.normalizedID(device.addressString ?? ""))?.unregister()
-        update()
+    @objc private nonisolated func deviceDisconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
+        Task { @MainActor in
+            disconnectObservers.removeValue(forKey: id)?.unregister()
+            update()
+        }
     }
 
     /// Third-party Low Energy devices: the standard Battery Service, which also pushes changes.

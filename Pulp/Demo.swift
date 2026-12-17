@@ -1,11 +1,16 @@
 #if DEBUG
 import AppKit
+import SwiftUI
 
 /// Plays a fake battery through every event, since you can't unplug a charger from a test.
 /// `Pulp -demo events` loops through the pop-ups, `-demo panel` shows the same story in the panel,
 /// and `-demo stress` opens and closes everything 100 times and then goes idle, ready for `leaks`.
+/// `-demo audit` holds every look still over a white, black and colourful background and prints where it is on screen,
+/// so that a script can capture it and measure the contrast.
 enum Demo {
-    static func run(model: AppModel, statusItem: StatusItemController) -> Bool {
+    static func run(model: AppModel, statusItem: StatusItemController, popUp: PopUpController) -> Bool {
+        // Xcode previews run the whole app in the background. They don't need a battery, or a Bluetooth prompt.
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" { return true }
         guard let mode = UserDefaults.standard.string(forKey: "demo") else { return false }
         // Screen-testing tools only list apps that have a Dock icon.
         NSApp.setActivationPolicy(.regular)
@@ -30,6 +35,10 @@ enum Demo {
                 }
                 return
             }
+            if mode == "audit" {
+                await audit(model: model, statusItem: statusItem, popUp: popUp, story: story)
+                NSApp.terminate(nil)
+            }
             if mode == "panel" { statusItem.open() }
             while true {
                 for step in story {
@@ -39,6 +48,57 @@ enum Demo {
             }
         }
         return true
+    }
+
+    private static func audit(
+        model: AppModel, statusItem: StatusItemController, popUp: PopUpController, story: [BatterySnapshot]
+    ) async {
+        // macOS doesn't pass its high contrast appearances on to SwiftUI, so both settings are forced by hand.
+        let accommodations: [(String, Accommodations?)] = [
+            ("", nil), ("-contrast", Accommodations(increasesContrast: true)), ("-opaque", Accommodations(reducesTransparency: true)),
+        ]
+        let looks = [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)].flatMap { name, appearance in
+            accommodations.map { (name + $0, appearance, $1) }
+        }
+        let backdrops: [(String, Gradient)] = [
+            ("white", Gradient(colors: [.white])), ("black", Gradient(colors: [.black])),
+            ("busy", Gradient(colors: [.yellow, .white, .blue, .black, .red, .white, .green])),
+        ]
+        let backdrop = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
+        backdrop.level = NSWindow.Level(NSWindow.Level.popUpMenu.rawValue - 1)
+        backdrop.isReleasedWhenClosed = false
+        setlinebuf(stdout)
+
+        /// Puts the backdrop behind whichever window just opened, then holds still.
+        func hold(_ name: String, size: CGSize, _ colors: Gradient) async {
+            let panels = NSApp.windows.compactMap { $0 as? GlassPanel }
+            guard let panel = panels.first(where: { $0.isVisible && $0.frame.size == size.withRoomForShadow }) else { return }
+            backdrop.contentView = NSHostingView(rootView: Rectangle().ignoresSafeArea()
+                .foregroundStyle(LinearGradient(gradient: colors, startPoint: .topLeading, endPoint: .bottomTrailing)))
+            backdrop.setFrame(panel.frame, display: true)
+            backdrop.orderFrontRegardless()
+            panel.onCancel = {}
+            try? await Task.sleep(for: .seconds(1.2))
+            let frame = panel.frame, top = (NSScreen.screens.first?.frame.maxY ?? 0) - frame.maxY
+            print("AUDIT \(name) \(Int(frame.minX)),\(Int(top)),\(Int(frame.width)),\(Int(frame.height))")
+            try? await Task.sleep(for: .seconds(1.5))
+        }
+        for (look, appearance, forced) in looks {
+            NSApp.appearance = NSAppearance(named: appearance)
+            GlassPanel.forcedAccommodations = forced
+            for (index, (background, colors)) in backdrops.enumerated() {
+                // Orange, red and green juice, each over another background.
+                model.apply(story[[1, 0, 2][index]])
+                statusItem.open(showingDetails: true)
+                await hold("panel-\(look)-\(background)", size: BrandTheme.Size.panel, colors)
+                statusItem.close()
+                try? await Task.sleep(for: .seconds(0.5))
+                popUp.show([.unplugged, .pluggedIn, .low(19)][index])
+                await hold("popup-\(look)-\(background)", size: BrandTheme.Size.popUp, colors)
+                popUp.hide()
+            }
+        }
+        backdrop.close()
     }
 
     private static func reading(_ level: Int, _ state: PowerSourceState, _ minutes: Int? = nil) -> BatterySnapshot {

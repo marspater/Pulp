@@ -85,14 +85,3 @@ private struct Sheen: View {
         }
     }
 }
-
-#Preview {
-    HStack(spacing: 20) {
-        CitrusRing(level: 64, flavor: .tangerine, diameter: 110)
-        CitrusRing(level: 47, flavor: .lime, isCharging: true, diameter: 110)
-        CitrusRing(level: 88, flavor: .lemon, diameter: 110)
-        CitrusRing(level: 9, flavor: .strawberry, diameter: 110)
-        CitrusRing(level: 64, flavor: .tangerine, diameter: 24)
-    }
-    .padding(30)
-}

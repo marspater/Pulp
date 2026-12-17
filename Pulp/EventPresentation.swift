@@ -5,7 +5,7 @@ import SwiftUI
 extension PowerEvent {
     func title(_ snapshot: BatterySnapshot?) -> String {
         switch self {
-        case .pluggedIn: String(localized: "Charging...")
+        case .pluggedIn: String(localized: "Charging…")
         case .unplugged: String(localized: "Charger Removed")
         case .low(let level), .chargeLimit(let level): String(localized: "\(level)% Remaining")
         case .full: String(localized: "Charging Complete")
@@ -17,7 +17,7 @@ extension PowerEvent {
     /// Plug events read the live snapshot, because macOS needs a moment to estimate the time after a change.
     func message(_ snapshot: BatterySnapshot?) -> AttributedString {
         switch self {
-        case .pluggedIn, .unplugged: snapshot?.summary ?? AttributedString(localized: "Calculating...")
+        case .pluggedIn, .unplugged: snapshot?.summary ?? AttributedString(localized: "Calculating…")
         case .low: AttributedString(localized: "Time to grab the cable!")
         case .chargeLimit: AttributedString(localized: "Consider unplugging to preserve battery health.")
         case .full: AttributedString(localized: "Your battery is fully charged.")
@@ -59,11 +59,11 @@ extension BatterySnapshot {
         case .full: return AttributedString(localized: "Your battery is fully charged.")
         case .holding: return AttributedString(localized: "Holding at \(level)% to protect the battery.")
         case .charging:
-            guard let minutesRemaining else { return AttributedString(localized: "Calculating...") }
+            guard let minutesRemaining else { return AttributedString(localized: "Calculating…") }
             let time = Date.now.addingTimeInterval(Double(minutesRemaining) * 60).formatted(date: .omitted, time: .shortened)
             return AttributedString(localized: "Fully charged at **\(time)**.")
         case .discharging:
-            guard let minutesRemaining else { return AttributedString(localized: "Calculating...") }
+            guard let minutesRemaining else { return AttributedString(localized: "Calculating…") }
             let time = Duration.seconds(minutesRemaining * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
             return AttributedString(localized: "**\(time)** until empty")
         }
@@ -72,7 +72,7 @@ extension BatterySnapshot {
     var headline: LocalizedStringResource {
         switch state {
         case .discharging: "On Battery"
-        case .charging: "Charging..."
+        case .charging: "Charging…"
         case .holding: "Not Charging"
         case .full: "Charging Complete"
         }

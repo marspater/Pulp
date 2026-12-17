@@ -11,7 +11,7 @@ struct SettingsView: View {
             Tab("About", systemImage: "info.circle") { AboutView() }
         }
         .scenePadding()
-        .frame(width: 460, height: 400)
+        .frame(width: BrandTheme.Size.settings.width, height: BrandTheme.Size.settings.height)
     }
 }
 
@@ -24,7 +24,7 @@ private struct GeneralSettings: View {
         Form {
             Section {
                 Toggle("Launch at Login", isOn: $launchesAtLogin)
-                if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
+                if let loginError { Text(loginError).font(.caption).foregroundStyle(.textError) }
             }
             Section {
                 Picker("Menu Bar Icon", selection: $settings.menuBarStyle) {
@@ -88,8 +88,8 @@ private struct AboutView: View {
     private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
     var body: some View {
-        VStack(spacing: BrandTheme.Space.medium) {
-            CitrusRing(level: 100, flavor: .tangerine, diameter: 96)
+        VStack(spacing: BrandTheme.Space.s) {
+            CitrusRing(level: 100, flavor: .tangerine, diameter: BrandTheme.Size.heroRing)
             Text(verbatim: "Pulp").font(BrandTheme.Typeface.hero)
             Text("Version \(version)").foregroundStyle(.secondary)
             Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")

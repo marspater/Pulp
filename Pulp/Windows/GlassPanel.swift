@@ -6,6 +6,8 @@ import SwiftUI
 final class GlassPanel: NSPanel {
     var onCancel: () -> Void = {}
     private let acceptsKey: Bool
+    /// For the audit. Nil follows System Settings.
+    static var forcedAccommodations: Accommodations?
 
     init(size: NSSize, acceptsKey: Bool) {
         self.acceptsKey = acceptsKey
@@ -31,7 +33,8 @@ final class GlassPanel: NSPanel {
 
     func present(_ view: some View) {
         // These windows are often not key, and would draw their controls as disabled.
-        contentView = NSHostingView(rootView: view.environment(\.appearsActive, true))
+        contentView = NSHostingView(rootView: view.environment(\.appearsActive, true)
+            .environment(\.forcedAccommodations, Self.forcedAccommodations))
         orderFrontRegardless()
         if acceptsKey { makeKey() }
     }
@@ -40,6 +43,13 @@ final class GlassPanel: NSPanel {
     func tearDown() {
         orderOut(nil)
         contentView = nil
+    }
+}
+
+extension CGSize {
+    /// Glass casts a shadow outside its shape, and a window cuts off whatever sticks out.
+    var withRoomForShadow: CGSize {
+        CGSize(width: width + BrandTheme.Space.xl * 2, height: height + BrandTheme.Space.xl * 2)
     }
 }
 

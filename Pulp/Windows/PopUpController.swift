@@ -15,7 +15,7 @@ final class PopUpState {
 final class PopUpController {
     private let model: AppModel
     private let onClick: () -> Void
-    private let panel = GlassPanel(size: NSSize(width: 400, height: 136), acceptsKey: false)
+    private let panel = GlassPanel(size: BrandTheme.Size.popUp.withRoomForShadow, acceptsKey: false)
     private var state: PopUpState?
     private var timeline: Task<Void, Never>?
 

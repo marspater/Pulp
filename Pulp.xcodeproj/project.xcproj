@@ -28,6 +28,7 @@
   },
   "files": [
     { "kind": "folder", "path": "Core", "target-membership": [ "Pulp", "PulpTests" ] },
+    { "kind": "folder", "path": "DesignSystem", "target-membership": [ "Pulp", "PulpTests" ] },
     { "kind": "folder", "path": "Pulp", "target-membership": [ "Pulp" ] },
     { "kind": "folder", "path": "PulpTests", "target-membership": [ "PulpTests" ] },
     {

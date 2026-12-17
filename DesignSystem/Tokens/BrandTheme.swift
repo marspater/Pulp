@@ -1,0 +1,50 @@
+import SwiftUI
+
+/// Sizes and type. Colours are in `ColorToken` and `Flavor`, animations in `MotionTokens`.
+nonisolated enum BrandTheme {
+    /// Steps of 4. Everything that touches something else uses one of these.
+    enum Space {
+        static let xxs: CGFloat = 4
+        static let xs: CGFloat = 8
+        static let s: CGFloat = 12
+        static let m: CGFloat = 16
+        static let l: CGFloat = 24
+        static let xl: CGFloat = 32
+    }
+
+    enum Radius {
+        static let card: CGFloat = 24
+        /// Shares its centre with the corner of the card, because rows sit `Space.xs` inside it.
+        static let row = card - Space.xs
+    }
+
+    enum Size {
+        static let panel = CGSize(width: 320, height: 640)
+        static let popUp = CGSize(width: 352, height: 88)
+        static let settings = CGSize(width: 460, height: 400)
+        static let row: CGFloat = 40
+        static let compactRow: CGFloat = 32
+        static let icon: CGFloat = 24
+        static let heroRing: CGFloat = 112
+        static let popUpRing: CGFloat = 64
+        static let rowRing: CGFloat = 20
+
+        /// Height of a list that starts to scroll after `limit` rows.
+        static func list(rows: Int, limit: Int = 6) -> CGFloat {
+            let rows = CGFloat(min(rows, limit))
+            return max(rows * row + (rows - 1) * Space.xxs, 0)
+        }
+    }
+
+    /// SF Rounded, like the fruit. Use `monospacedDigit()` for every number that can change.
+    enum Typeface {
+        static let hero = Font.system(size: 44, weight: .bold, design: .rounded)
+        static let level = Font.system(.title2, design: .rounded, weight: .bold)
+        static let title = Font.system(.headline, design: .rounded)
+        static let value = Font.system(.body, design: .rounded, weight: .semibold)
+        static let caption = Font.system(.caption, design: .rounded, weight: .medium)
+        static let symbol = Font.system(size: 34)
+    }
+
+    static let disabledOpacity = 0.4
+}

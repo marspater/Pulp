@@ -5,6 +5,7 @@ import SwiftUI
 @Observable
 final class Presence {
     var isShown = false
+    var showsDetails = false
 }
 
 /// The menu bar item and its panel.
@@ -12,15 +13,12 @@ final class Presence {
 /// Uses the expanded interface session that macOS 27 added for status items with their own window: the system
 /// decides when to open and close, so keyboard navigation and menu tracking behave like a real menu.
 final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegate {
-    /// Room for the shadow of the glass.
-    private static let margin: CGFloat = 32
-
     private let model: AppModel
     private let openSettings: () -> Void
     private let onOpen: () -> Void
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let panel = GlassPanel(
-        size: NSSize(width: BrandTheme.panelWidth + margin * 2, height: 700), acceptsKey: true)
+        size: BrandTheme.Size.panel.withRoomForShadow, acceptsKey: true)
     private var presence = Presence()
     private var clickMonitor: Any?
     private var isOpenedFromCode = false
@@ -47,11 +45,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     }
 
     /// Opens the panel from code: a click on a pop-up, or opening the app again while the icon is hidden.
-    func open() {
+    func open(showingDetails: Bool = false) {
         // Only a real click starts a session. Without one, `close` dismisses directly.
         guard !isOpen else { return }
         isOpenedFromCode = true
-        present()
+        present(showingDetails: showingDetails)
     }
 
     func close(animated: Bool = true) {
@@ -81,13 +79,14 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         dismiss(animated: animated)
     }
 
-    private func present() {
+    private func present(showingDetails: Bool = false) {
         guard let frame = frame() else { return }
         onOpen()
         let presence = Presence()
+        presence.showsDetails = showingDetails
         self.presence = presence
         panel.setFrame(frame, display: false)
-        panel.present(PanelView(model: model, presence: presence, margin: Self.margin) { [weak self] action in
+        panel.present(PanelView(model: model, presence: presence) { [weak self] action in
             self?.close()
             switch action {
             case .settings: self?.openSettings()
@@ -125,9 +124,9 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
         frame.origin = NSPoint(
             x: anchor.midX - frame.width / 2,
-            y: min(anchor.minY, screen.visibleFrame.maxY) - 6 - frame.height + Self.margin)
+            y: min(anchor.minY, screen.visibleFrame.maxY) - BrandTheme.Space.xs - frame.height + BrandTheme.Space.xl)
         // Only sideways. The window is taller than its content, so its lower edge may leave the screen.
-        let sideways = frame.clamped(to: screen.visibleFrame.insetBy(dx: 10 - Self.margin, dy: 0))
+        let sideways = frame.clamped(to: screen.visibleFrame.insetBy(dx: BrandTheme.Space.xs - BrandTheme.Space.xl, dy: 0))
         frame.origin.x = sideways.minX
         return frame
     }

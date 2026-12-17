@@ -2405,6 +2405,16 @@
           }
         }
       }
+    },
+    "That didn’t work. Check Login Items in System Settings. (%@)" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося. Перевірте розділ «Автозапуск» у Системних параметрах. (%@)"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

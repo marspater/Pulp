@@ -48,7 +48,9 @@ struct VoiceTests {
         var space = BrandTheme.Size.popUp.width - 4 * BrandTheme.Space.s - BrandTheme.Size.popUpRing
         if let number, !title.contains(number) {
             let font = try #require(Neon.font(size: 22, weight: 600)) as NSFont
-            space -= (number as NSString).size(withAttributes: [.font: font]).width + BrandTheme.Space.s
+            // Where people write "8 %", that space isn't from Neon, see `Number`.
+            let digits = number.filter { $0 != "\u{202F}" } as NSString, gap = number.filter { $0 == "\u{202F}" }
+            space -= digits.size(withAttributes: [.font: font]).width + width(gap, 22, .regular) + BrandTheme.Space.s
         }
         #expect(width(title, 15, .semibold) <= space, "\(title)")
         for quip in 0..<(event.level == nil ? 1 : Voice.warnings.count) {
@@ -63,10 +65,10 @@ struct VoiceTests {
             return [voice.title(.pluggedIn, snapshot), String(voice.message(.pluggedIn, snapshot).characters)]
         }
         #expect(says(47, .charging, .serious) == ["Charging…", "Calculating…"])
-        #expect(says(80, .holding, .serious) == ["Not Charging", "Holding at 80% to protect the battery."])
+        #expect(says(80, .holding, .serious) == ["Not Charging", "Holding at \(80.percent) to protect the battery."])
         #expect(says(47, .holding, .serious) == ["Not Charging", "The charger may be too weak."])
         #expect(says(100, .full, .serious) == ["Charging Complete", "Your battery is fully charged."])
-        #expect(says(47, .holding, voice) == ["Taking Five", "Parked at 47%. Weak wall tap?"])
+        #expect(says(47, .holding, voice) == ["Taking Five", "Parked at \(47.percent). Weak wall tap?"])
         #expect(Voice.serious.title(.pluggedIn, nil) == "Charging…")
     }
 
@@ -81,7 +83,7 @@ struct VoiceTests {
 
     @Test func seriousIsSerious() {
         let mouse = BluetoothDeviceBattery(id: "m", name: "Magic Mouse", kind: .mouse, main: 14)
-        #expect(Voice.serious.title(.low(19), nil) == "19% Remaining")
+        #expect(Voice.serious.title(.low(19), nil) == "\(19.percent) Remaining")
         #expect(Voice.serious.label(.cycleCount) == "Cycle Count")
         #expect(Voice.serious.summary(mouse, isLow: true).isEmpty)
         #expect(voice.summary(mouse, isLow: true) == "Needs a belly-up nap.")
@@ -101,8 +103,9 @@ struct VoiceTests {
 
     @Test func unevenEarbuds() {
         var pods = BluetoothDeviceBattery(id: "p", name: "AirPods Pro", kind: .headphones, left: 72, right: 80, chargingCase: 41)
-        #expect(voice.summary(pods, isLow: false) == "L\u{2009}72%\u{2009}·\u{2009}R\u{2009}80%\u{2009}·\u{2009}C\u{2009}41%")
-        #expect(Voice.serious.summary(pods, isLow: false) == "Left 72% · Right 80% · Case 41%")
+        let tight = [("L", 72), ("R", 80), ("C", 41)].map { "\($0)\u{2009}\($1.percent.replacing("\u{202F}", with: "\u{200A}"))" }
+        #expect(voice.summary(pods, isLow: false) == tight.joined(separator: "\u{2009}·\u{2009}"))
+        #expect(Voice.serious.summary(pods, isLow: false) == "Left \(72.percent) · Right \(80.percent) · Case \(41.percent)")
         pods.left = 50
         let summary = voice.summary(pods, isLow: false)
         #expect(summary.hasSuffix("\nRighty’s showing off."))

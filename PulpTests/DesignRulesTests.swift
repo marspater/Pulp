@@ -13,7 +13,7 @@ struct DesignRulesTests {
 
     nonisolated static let rules = [
         Rule(testDescription: "Colours come from ColorToken or Flavor",
-             pattern: #"Color\((?:hex|red|white|hue|\.)|(?:Style|fill|tint|background)\(\.(?:red|orange|yellow|green|blue|pink|purple|gray|black|white)\b"#,
+             pattern: #"Color\((?:hex|red|white|hue|\.)|(?:Style|fill|tint|background)\(\.(?:red|orange|yellow|green|blue|pink|purple|gray|black|white|secondary|tertiary)\b"#,
              violation: ".foregroundStyle(.red)"),
         Rule(testDescription: "Opacity belongs in a ColorToken", pattern: #"\.opacity\(0?\.\d"#, violation: ".primary.opacity(0.75)"),
         Rule(testDescription: "Spacing comes from BrandTheme.Space",
@@ -22,7 +22,7 @@ struct DesignRulesTests {
              pattern: #"(?:[wW]idth|[hH]eight|diameter): [1-9]"#, violation: ".frame(width: 350, height: 84)"),
         Rule(testDescription: "Corners come from BrandTheme.Radius", pattern: #"cornerRadius: \d"#, violation: ".rect(cornerRadius: 12)"),
         Rule(testDescription: "Type comes from BrandTheme.Typeface or Number",
-             pattern: #"(?:\.font\(|Font)\.(?:system|custom)\(|CTFont"#, violation: ".font(.custom(\"Monaspace Neon\", size: 16))"),
+             pattern: #"\.font\(\.|Font\.(?:system|custom)\(|CTFont"#, violation: ".font(.custom(\"Monaspace Neon\", size: 16))"),
         Rule(testDescription: "No thin type",
              pattern: #"(?:weight: |[wW]eight\()\.(?:ultraLight|thin|light)\b"#, violation: ".fontWeight(.light)"),
         Rule(testDescription: "Animations come from MotionTokens",
@@ -32,7 +32,7 @@ struct DesignRulesTests {
         Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#,
              // Most of the words live in Core.
              folders: ["Pulp", "Core"]),
-        Rule(testDescription: "Percentages come from Int.percent", pattern: #"\)%"#, violation: #"Text("\(level)%")"#,
+        Rule(testDescription: "Percentages come from Int.percent", pattern: #"\)%|\("\d+%"#, violation: #"Text("\(level)%")"#,
              folders: ["Pulp", "Core", "DesignSystem"]),
     ]
 

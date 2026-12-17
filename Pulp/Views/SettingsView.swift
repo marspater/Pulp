@@ -24,7 +24,12 @@ private struct GeneralSettings: View {
         Form {
             Section {
                 Toggle("Launch at Login", isOn: $launchesAtLogin)
-                if let loginError { Text(loginError).font(.caption).foregroundStyle(.textError) }
+                if let loginError {
+                    // Usually, somebody switched Pulp off there. macOS itself only says that it wasn't permitted.
+                    Text("That didn’t work. Check Login Items in System Settings. (\(loginError))")
+                        .font(BrandTheme.Typeface.caption)
+                        .foregroundStyle(.textError)
+                }
             }
             Section {
                 Picker("Menu Bar Icon", selection: $settings.menuBarStyle) {
@@ -101,11 +106,11 @@ private struct AboutView: View {
             Text(verbatim: "Pulp").font(BrandTheme.Typeface.wordmark)
             Text("Version \(version)")
                 .font(BrandTheme.Typeface.detail)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Text("Based on BatteryBoi by Joe Barbour. Free software under the GPL-3.0 license.")
                 .font(BrandTheme.Typeface.detail)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: BrandTheme.Size.panel.width)
                 .padding(.vertical, BrandTheme.Space.l)
             HStack {

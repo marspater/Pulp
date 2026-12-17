@@ -97,7 +97,9 @@ nonisolated struct Voice: Equatable {
             : [device.left.map { "L\u{2009}\($0.percent)" }, device.right.map { "R\u{2009}\($0.percent)" },
                device.chargingCase.map { "C\u{2009}\($0.percent)" }]
         // Thin spaces, so that it still fits on one line when everything is at 100%. Good news shouldn't wrap.
-        var lines = [parts.compactMap(\.self).joined(separator: isSerious ? " · " : "\u{2009}·\u{2009}")]
+        // Where people write "100 %", that space has to breathe in too, or the line misses by 0.02 points.
+        var lines = [isSerious ? parts.compactMap(\.self).joined(separator: " · ")
+            : parts.compactMap(\.self).joined(separator: "\u{2009}·\u{2009}").replacing("\u{202F}", with: "\u{200A}")]
         if !isSerious {
             if isLow {
                 lines.append(nudge(device.kind, name: device.name))

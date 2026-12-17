@@ -34,6 +34,15 @@ struct ContrastTests {
         #expect(contrast(of: ColorToken.textSecondary, on: surface, in: look) >= 4.5)
     }
 
+    /// The light that runs through the pop-up is brighter than its tint.
+    @Test(arguments: looks)
+    func textOnRipple(look: Look) {
+        var surface = paint(ColorToken.backing, over: SIMD3(repeating: look.glass), in: look)
+        surface = paint(Flavor.lime.flesh.opacity(Flavor.crest), over: surface, in: look)
+        #expect(contrast(of: Color.primary, on: surface, in: look) >= 4.5)
+        #expect(contrast(of: ColorToken.textSecondary, on: surface, in: look) >= 4.5)
+    }
+
     /// The worst a row can get: selected and under the pointer.
     @Test(arguments: looks)
     func textOnRows(look: Look) {

@@ -117,8 +117,17 @@ nonisolated enum Citrus {
             .color(sweep.old.flesh), .color(sweep.old.rind))
     }
 
+    static func ripple(_ sweep: Sweep, at position: Double, radius: CGFloat, spreads: Bool) -> Shader {
+        library.ripple(
+            .boundingRect, .float(radius), .float(sweep.front(at: position)), .float(sweep.progress(at: position)),
+            .float(spreads ? 1 : 0), .float(Flavor.juice), .float(Flavor.crest),
+            .color(sweep.new.flesh), .color(sweep.new.rind), .color(sweep.old.rind))
+    }
+
     /// Compiles what is needed later, so that the first pop-up doesn't stutter.
     static func prepare() async throws {
-        try await slice(level: 0, front: 0, sweep: Sweep(.tangerine), isDark: true, scale: 2).compile(as: .shapeStyle)
+        let sweep = Sweep(.tangerine)
+        try await slice(level: 0, front: 0, sweep: sweep, isDark: true, scale: 2).compile(as: .shapeStyle)
+        try await ripple(sweep, at: 0, radius: 1, spreads: true).compile(as: .shapeStyle)
     }
 }

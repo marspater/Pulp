@@ -8,18 +8,20 @@ struct PopUpView: View {
     var body: some View {
         ZStack {
             if state.isShown {
-                Button(action: onClick) { content }
-                    .buttonStyle(PopUpButtonStyle(isExpanded: state.isExpanded, juice: flavor.rind))
-                    .transition(.juicy)
+                SweepReader(Sweep(flavor, reach: PopUpButtonStyle.reach)) { sweep in
+                    Button(action: onClick) { content(sweep) }
+                        .buttonStyle(PopUpButtonStyle(isExpanded: state.isExpanded, sweep: sweep))
+                }
+                .transition(.juicy)
             }
         }
         .sensoryFeedback(.levelChange, trigger: state.count)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var content: some View {
+    private func content(_ sweep: Sweep) -> some View {
         HStack(spacing: BrandTheme.Space.s) {
-            icon
+            icon(sweep)
                 .reacts(Reaction(state.event), trigger: state.count)
             if state.isExpanded {
                 VStack(alignment: .leading, spacing: 0) {
@@ -44,7 +46,7 @@ struct PopUpView: View {
         }
     }
 
-    @ViewBuilder private var icon: some View {
+    @ViewBuilder private func icon(_ sweep: Sweep) -> some View {
         if state.event == .overheating {
             Image(systemName: "thermometer.sun.fill")
                 .font(BrandTheme.Typeface.symbol)
@@ -52,7 +54,7 @@ struct PopUpView: View {
                 .frame(width: BrandTheme.Size.popUpRing, height: BrandTheme.Size.popUpRing)
                 .accessibilityHidden(true)
         } else {
-            CitrusRing(level: level, flavor: flavor, diameter: BrandTheme.Size.popUpRing)
+            CitrusRing(level: drains ? 100 : level, sweep: sweep, diameter: BrandTheme.Size.popUpRing)
         }
     }
 
@@ -71,11 +73,21 @@ struct PopUpView: View {
         }
     }
 
+    /// A low battery starts full of light, which then sinks to what is left.
+    private var drains: Bool {
+        switch state.event {
+        case .low, .deviceLow: !state.isRevealed
+        default: false
+        }
+    }
+
     private var flavor: Flavor {
         switch state.event {
-        case .pluggedIn, .full, .chargeLimit: .lime
-        case .unplugged: .tangerine
-        case .low, .overheating, .deviceLow: .grapefruit
+        case .pluggedIn: state.isRevealed ? .lime : model.batteryFlavor
+        case .unplugged: state.isRevealed ? model.batteryFlavor : .lime
+        case .full, .chargeLimit: .lime
+        case .low, .deviceLow: state.isRevealed ? .grapefruit : .tangerine
+        case .overheating: .grapefruit
         }
     }
 }

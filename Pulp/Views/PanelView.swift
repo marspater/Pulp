@@ -51,7 +51,7 @@ private struct Hero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: BrandTheme.Space.m) {
-                SweepReader(flavor: model.flavor) {
+                SweepReader(Sweep(model.flavor)) {
                     CitrusRing(level: level, sweep: $0, diameter: BrandTheme.Size.heroRing)
                 }
                 .reacts(model.lastEvent.flatMap { Reaction($0.event) }, trigger: model.lastEvent?.count ?? 0)

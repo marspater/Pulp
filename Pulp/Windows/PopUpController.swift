@@ -7,6 +7,8 @@ final class PopUpState {
     var count = 0
     var isShown = false
     var isExpanded = false
+    /// Until then, the fruit still looks like it did before the event.
+    var isRevealed = false
 
     init(event: PowerEvent) { self.event = event }
 }
@@ -45,10 +47,14 @@ final class PopUpController {
         timeline = Task {
             do {
                 withAnimation(MotionTokens.arrive) { state.isShown = true }
-                try await pause(.milliseconds(320))
-                if state.count == 0 { state.count = 1 }
-                withAnimation(MotionTokens.arrive) { state.isExpanded = true }
-                try await pause(.seconds(4.5))
+                if !state.isExpanded {
+                    try await pause(.milliseconds(320))
+                    if state.count == 0 { state.count = 1 }
+                    withAnimation(MotionTokens.arrive) { state.isExpanded = true }
+                    try await pause(.milliseconds(200))
+                }
+                state.isRevealed = true
+                try await pause(.seconds(4.3))
                 withAnimation(MotionTokens.leave) { state.isExpanded = false }
                 try await pause(.milliseconds(240))
                 withAnimation(MotionTokens.leave) { state.isShown = false }

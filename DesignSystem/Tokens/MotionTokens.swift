@@ -13,6 +13,8 @@ enum MotionTokens {
     static var pour: Animation { resolve(.spring(duration: 0.9, bounce: 0.22)) }
     /// Light running through the fruit, once per change.
     static var sweep: Animation { resolve(.easeOut(duration: 0.95)) }
+    /// The same light when it goes on through the glass of the pop-up.
+    static var ripple: Animation { resolve(.timingCurve(0.3, 0.45, 0.6, 1, duration: 1.7)) }
     /// Hover and press.
     static var touch: Animation { resolve(.snappy(duration: 0.18)) }
 

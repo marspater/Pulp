@@ -43,7 +43,7 @@ enum Demo {
                     BluetoothDeviceBattery(id: "5", name: "DualSense", kind: .gamepad, main: 31),
                     BluetoothDeviceBattery(id: "6", name: "Speaker", kind: .speaker),
                 ])
-                await audit(model: model, statusItem: statusItem, popUp: popUp, story: story)
+                await audit(model: model, story: story)
                 NSApp.terminate(nil)
             }
             if mode == "panel" { statusItem.open() }
@@ -57,9 +57,7 @@ enum Demo {
         return true
     }
 
-    private static func audit(
-        model: AppModel, statusItem: StatusItemController, popUp: PopUpController, story: [BatterySnapshot]
-    ) async {
+    private static func audit(model: AppModel, story: [BatterySnapshot]) async {
         // macOS doesn't pass its high contrast appearances on to SwiftUI, so both settings are forced by hand.
         // The plain look is forced too, or it would follow the settings of the Mac that runs the audit.
         let accommodations = [
@@ -77,36 +75,45 @@ enum Demo {
         backdrop.isReleasedWhenClosed = false
         setlinebuf(stdout)
 
-        /// Puts the backdrop behind whichever window just opened, then holds still.
-        func hold(_ name: String, size: CGSize, _ colors: Gradient) async {
-            let panels = NSApp.windows.compactMap { $0 as? GlassPanel }
-            guard let panel = panels.first(where: { $0.isVisible && $0.frame.size == size.withRoomForShadow }) else { return }
+        /// Holds a screen still in a window of its own, which no click and no other app can close.
+        func hold(_ name: String, size: CGSize, over colors: Gradient, _ view: some View) async {
+            let panel = GlassPanel(size: size.withRoomForShadow, acceptsKey: true)
+            let screen = NSScreen.screens.first?.frame ?? .zero
+            panel.setFrameTopLeftPoint(NSPoint(x: screen.maxX - panel.frame.width, y: screen.maxY - BrandTheme.Space.xl))
+            let frame = panel.frame
             backdrop.contentView = NSHostingView(rootView: Rectangle().ignoresSafeArea()
                 .foregroundStyle(LinearGradient(gradient: colors, startPoint: .topLeading, endPoint: .bottomTrailing)))
-            backdrop.setFrame(panel.frame, display: true)
+            backdrop.setFrame(frame, display: true)
             backdrop.orderFrontRegardless()
-            panel.onCancel = {}
+            panel.present(view.frame(width: frame.width, height: frame.height))
+            try? await Task.sleep(for: .seconds(1))
+            print("AUDIT \(name) \(Int(frame.minX)),\(Int(screen.maxY - frame.maxY)),\(Int(frame.width)),\(Int(frame.height))")
             try? await Task.sleep(for: .seconds(1.2))
-            let frame = panel.frame, top = (NSScreen.screens.first?.frame.maxY ?? 0) - frame.maxY
-            print("AUDIT \(name) \(Int(frame.minX)),\(Int(top)),\(Int(frame.width)),\(Int(frame.height))")
-            try? await Task.sleep(for: .seconds(1.5))
+            panel.tearDown()
         }
+        let presence = Presence()
+        presence.isShown = true
+        presence.showsDetails = true
         for (look, appearance, forced) in looks {
             NSApp.appearance = NSAppearance(named: appearance)
             GlassPanel.forcedAccommodations = forced
             for (index, (background, colors)) in backdrops.enumerated() {
-                // Orange, red and green juice, each over another background.
+                // Orange, green and red juice, each over another background.
                 model.apply(story[[1, 0, 2][index]])
-                statusItem.open(showingDetails: true)
-                await hold("panel-\(look)-\(background)", size: BrandTheme.Size.panel, colors)
+                let panel = PanelView(model: model, presence: presence) { _ in }
+                await hold("panel-\(look)-\(background)", size: BrandTheme.Size.panel, over: colors, panel)
                 model.selectedDeviceID = "1"
-                await hold("device-\(look)-\(background)", size: BrandTheme.Size.panel, colors)
-                statusItem.close()
+                await hold("device-\(look)-\(background)", size: BrandTheme.Size.panel, over: colors, panel)
                 model.selectedDeviceID = nil
-                try? await Task.sleep(for: .seconds(0.5))
-                popUp.show([.unplugged, .pluggedIn, .low(19)][index])
-                await hold("popup-\(look)-\(background)", size: BrandTheme.Size.popUp, colors)
-                popUp.hide()
+                let state = PopUpState(event: [.unplugged, .pluggedIn, .low(19)][index])
+                (state.isShown, state.isExpanded, state.isRevealed) = (true, true, true)
+                await hold("popup-\(look)-\(background)", size: BrandTheme.Size.popUp, over: colors,
+                           PopUpView(model: model, state: state) {})
+                // Light arriving, as it passes the title and then the level.
+                for (stage, progress) in [("title", 0.3), ("level", 0.75)] {
+                    await hold("\(stage)-\(look)-\(background)", size: BrandTheme.Size.popUp, over: colors,
+                               PopUpStage(progress: progress))
+                }
             }
         }
         backdrop.close()

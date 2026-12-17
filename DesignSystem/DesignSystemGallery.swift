@@ -28,14 +28,7 @@ struct DesignSystemGallery: View {
             }
             .glassShell(juice: Flavor.tangerine.rind)
             .frame(width: BrandTheme.Size.panel.width)
-            Button {} label: {
-                HStack(spacing: BrandTheme.Space.s) {
-                    CitrusRing(level: 19, flavor: .grapefruit, diameter: BrandTheme.Size.popUpRing)
-                    Text("19% Remaining").font(BrandTheme.Typeface.headline)
-                    Spacer()
-                }
-            }
-            .buttonStyle(PopUpButtonStyle(isExpanded: true, juice: Flavor.grapefruit.rind))
+            ForEach([0.15, 0.35, 1], id: \.self) { PopUpStage(progress: $0) }
         }
         .padding(BrandTheme.Space.xl)
         .background(Self.wallpaper)
@@ -82,6 +75,33 @@ struct DesignSystemGallery: View {
             DeviceRow(name: "No Level", symbol: "magicmouse.fill", level: nil, flavor: .tangerine, isSelected: false, selection: selection) {}
             Notice(text: "No connected devices.")
         }
+    }
+}
+
+/// The pop-up while power arrives, frozen. The audit measures its text at the brightest moment.
+struct PopUpStage: View {
+    let progress: Double
+
+    var body: some View {
+        Button {} label: {
+            HStack(spacing: BrandTheme.Space.s) {
+                CitrusRing(level: 64, sweep: sweep, diameter: BrandTheme.Size.popUpRing)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Charging…").font(BrandTheme.Typeface.headline)
+                    Text("Calculating…").font(BrandTheme.Typeface.caption).foregroundStyle(.textSecondary)
+                }
+                Spacer()
+                Text("64%").number(.level)
+            }
+        }
+        .buttonStyle(PopUpButtonStyle(isExpanded: true, sweep: sweep))
+    }
+
+    private var sweep: Sweep {
+        var sweep = Sweep(.tangerine, reach: PopUpButtonStyle.reach)
+        sweep.start(towards: .lime)
+        sweep.finish(at: progress)
+        return sweep
     }
 }
 

@@ -115,3 +115,26 @@ static float3 cells(float2 p) {
     float alpha = 1 - smoothstep(0.985 - 1.5 * pixel, 0.985 + 0.5 * pixel, edge);
     return half4(half3(color * alpha), half(alpha));
 }
+
+/// The tint of the pop-up, and the wave that carries the new colour from the fruit across the glass.
+/// `front` is measured in radii of the fruit, like in `citrus`, so both move as one.
+[[ stitchable ]] half4 ripple(
+    float2 position, float4 bounds, float radius, float front, float progress, float spreads,
+    float tint, float crest, half4 newFlesh, half4 newRind, half4 oldRind
+) {
+    float2 p = position - bounds.xy;
+    float middle = bounds.w / 2;
+    float behind = front * radius - length(p - middle);
+    float arrived = spreads > 0.5 ? smoothstep(-6, 6, behind) : progress;
+    float3 color = mix(float3(oldRind.rgb), float3(newRind.rgb), arrived);
+
+    // A steep front, a long tail, and nothing left at the end.
+    float wave = spreads * smoothstep(-10, 0, behind) * (1 - smoothstep(0, 70, behind)) * (1 - smoothstep(0.6, 1, progress));
+    float tip = spreads * exp(-pow(behind / 7, 2)) * (1 - smoothstep(0.6, 1, progress));
+    // Like a lens, the glass is brightest at its rim. There is no text there, so only there it may exceed `crest`.
+    float depth = middle - length(float2(p.x - clamp(p.x, middle, max(bounds.z - middle, middle)), p.y - middle));
+    float rim = 1 - smoothstep(3, 18, depth);
+    color = mix(color, mix(float3(newFlesh.rgb), float3(1), 0.6 * tip * rim), wave);
+    float alpha = mix(tint, mix(crest, 0.8, rim), wave);
+    return half4(half3(color * alpha), half(alpha));
+}

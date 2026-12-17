@@ -35,7 +35,13 @@ final class AppModel {
         if let level = selectedDevice?.level {
             return Flavor(deviceLevel: level, lowThreshold: settings.rules.deviceLow)
         }
-        guard let snapshot else { return .tangerine }
+        return snapshot?.state.isPluggedIn == true ? .lime : batteryFlavor
+    }
+
+    /// What this Mac's fruit is on battery, even while it is plugged in.
+    var batteryFlavor: Flavor {
+        guard var snapshot else { return .tangerine }
+        snapshot.state = .discharging
         return Flavor(snapshot: snapshot, lowThreshold: settings.rules.low, isLowPowerMode: isLowPowerMode)
     }
 

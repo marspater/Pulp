@@ -52,8 +52,10 @@ nonisolated enum Flavor: CaseIterable {
     /// On battery, plugged in or full, Low Power Mode, low or too hot.
     case tangerine, lime, lemon, grapefruit
 
-    /// How much of the rind ends up on a tinted card.
+    /// How much of the rind tints the glass.
     static let juice = 0.22
+    /// How much flesh is in the light that runs through the pop-up, at most, where there is text.
+    static let crest = 0.28
 
     init(snapshot: BatterySnapshot, lowThreshold: Int, isLowPowerMode: Bool) {
         self = if snapshot.state.isPluggedIn { .lime }

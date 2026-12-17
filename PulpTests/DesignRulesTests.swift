@@ -32,7 +32,7 @@ struct DesignRulesTests {
         Rule(testDescription: "Labels use a real ellipsis", pattern: #""[^"]*\.\.\.""#, violation: #"Button("Settings...")"#,
              // Most of the words live in Core.
              folders: ["Pulp", "Core"]),
-        Rule(testDescription: "Percentages come from Int.percent", pattern: #"\)%|\("\d+%"#, violation: #"Text("\(level)%")"#,
+        Rule(testDescription: "Percentages come from Int.percent", pattern: #"^[^/]*(?:\)%|"[^"]*\d%)"#, violation: #"Text("Battery: 50%")"#,
              folders: ["Pulp", "Core", "DesignSystem"]),
     ]
 

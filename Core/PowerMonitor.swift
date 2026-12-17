@@ -1,0 +1,92 @@
+import Foundation
+import IOKit
+import IOKit.ps
+
+/// Reads the battery. An actor, so registry reads stay off the main thread.
+actor PowerMonitor {
+    private var cachedHealth: (value: BatteryHealth, date: Date)?
+
+    func snapshot() throws(PowerMonitorError) -> BatterySnapshot {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let list = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef]
+        else { throw .unavailable }
+        let sources = list.compactMap {
+            IOPSGetPowerSourceDescription(info, $0)?.takeUnretainedValue() as? [String: Any]
+        }
+        return try BatterySnapshot(
+            powerSources: sources,
+            registry: IORegistry.properties(ofClass: "AppleSmartBattery").first
+        )
+    }
+
+    /// The "Maximum Capacity" that System Settings shows. No registry key or public API holds it, so this
+    /// launches `system_profiler`. Only call it when the figure is about to be displayed.
+    func officialHealth() async -> BatteryHealth? {
+        if let cachedHealth, cachedHealth.date.timeIntervalSinceNow > -86_400 { return cachedHealth.value }
+        guard let data = await Self.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"]),
+              let health = BatteryHealth(profilerJSON: data)
+        else { return nil }
+        cachedHealth = (health, .now)
+        return health
+    }
+
+    private static func run(_ path: String, _ arguments: [String]) async -> Data? {
+        let process = Process()
+        let pipe = Pipe()
+        process.executableURL = URL(filePath: path)
+        process.arguments = arguments
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return nil }
+        var data = Data()
+        do { for try await byte in pipe.fileHandleForReading.bytes { data.append(byte) } } catch { return nil }
+        return data
+    }
+}
+
+nonisolated enum IORegistry {
+    static func properties(ofClass name: String) -> [[String: Any]] {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(name), &iterator) == KERN_SUCCESS
+        else { return [] }
+        defer { IOObjectRelease(iterator) }
+
+        var result: [[String: Any]] = []
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            var properties: Unmanaged<CFMutableDictionary>?
+            guard IORegistryEntryCreateCFProperties(service, &properties, kCFAllocatorDefault, 0) == KERN_SUCCESS,
+                  let dictionary = properties?.takeRetainedValue() as? [String: Any]
+            else { continue }
+            result.append(dictionary)
+        }
+        return result
+    }
+}
+
+/// Wakes only when macOS reports a power source change: level, charger, or time estimate.
+@MainActor
+final class PowerSourceObserver {
+    let changes: AsyncStream<Void>
+    private let continuation: AsyncStream<Void>.Continuation
+    private var source: CFRunLoopSource?
+
+    init() {
+        (changes, continuation) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        source = IOPSNotificationCreateRunLoopSource({ context in
+            guard let context else { return }
+            // The source is only ever added to the main run loop, so this callback runs on the main thread,
+            // and deinit removes the source before `self` goes away.
+            MainActor.assumeIsolated {
+                _ = Unmanaged<PowerSourceObserver>.fromOpaque(context).takeUnretainedValue().continuation.yield()
+            }
+        }, context)?.takeRetainedValue()
+        if let source { CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes) }
+    }
+
+    isolated deinit {
+        if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
+        continuation.finish()
+    }
+}

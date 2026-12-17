@@ -4,6 +4,9 @@ import SwiftUI
 /// Every component in every state that can stand still. Hover, press and focus answer to the pointer and the Tab key.
 /// New components go in here first.
 struct DesignSystemGallery: View {
+    /// Stands in for a busy wallpaper, here and in the audit. Not a token, because no real screen may use it.
+    static let wallpaper = Gradient(colors: [.yellow, .white, .blue, .black, .red, .white, .green])
+
     @Namespace private var glass
     @Namespace private var selection
     @State private var isExpanded = true
@@ -33,7 +36,7 @@ struct DesignSystemGallery: View {
             }
         }
         .padding(BrandTheme.Space.xl)
-        .background(Gradient(colors: [.yellow, .blue, .black, .red, .white]))
+        .background(Self.wallpaper)
         .environment(\.appearsActive, true)
     }
 
@@ -70,7 +73,7 @@ struct DesignSystemGallery: View {
             DeviceRow(name: "Disabled", symbol: "keyboard.fill", level: 14, flavor: .strawberry, isSelected: false, selection: selection) {}
                 .disabled(true)
             DeviceRow(name: "No Level", symbol: "magicmouse.fill", level: nil, flavor: .tangerine, isSelected: false, selection: selection) {}
-            Notice(text: "No Connected Devices")
+            Notice(text: "No connected devices.")
         }
     }
 }

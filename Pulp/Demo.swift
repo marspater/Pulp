@@ -54,15 +54,16 @@ enum Demo {
         model: AppModel, statusItem: StatusItemController, popUp: PopUpController, story: [BatterySnapshot]
     ) async {
         // macOS doesn't pass its high contrast appearances on to SwiftUI, so both settings are forced by hand.
-        let accommodations: [(String, Accommodations?)] = [
-            ("", nil), ("-contrast", Accommodations(increasesContrast: true)), ("-opaque", Accommodations(reducesTransparency: true)),
+        // The plain look is forced too, or it would follow the settings of the Mac that runs the audit.
+        let accommodations = [
+            ("", Accommodations()), ("-contrast", Accommodations(increasesContrast: true)), ("-opaque", Accommodations(reducesTransparency: true)),
         ]
         let looks = [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)].flatMap { name, appearance in
             accommodations.map { (name + $0, appearance, $1) }
         }
         let backdrops: [(String, Gradient)] = [
             ("white", Gradient(colors: [.white])), ("black", Gradient(colors: [.black])),
-            ("busy", Gradient(colors: [.yellow, .white, .blue, .black, .red, .white, .green])),
+            ("busy", DesignSystemGallery.wallpaper),
         ]
         let backdrop = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
         backdrop.level = NSWindow.Level(NSWindow.Level.popUpMenu.rawValue - 1)

@@ -172,7 +172,7 @@ private struct DevicesCard: View {
                 .buttonStyle(.row)
             } else if model.devices.isEmpty {
                 Notice(text: CBCentralManager.authorization == .denied
-                    ? "Allow Bluetooth for Pulp in System Settings." : "No Connected Devices")
+                    ? "Allow Bluetooth for Pulp in System Settings." : "No connected devices.")
             } else {
                 list
             }

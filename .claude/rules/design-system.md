@@ -11,7 +11,7 @@ Read `DESIGN_SYSTEM.md` before changing anything people can see. These rules are
 
 ## Any button or control
 - Use `.row`, `.compactRow` or `.glassCapsule` in the panel, and standard controls in Settings. Never `onTapGesture`.
-- At most one tinted card per window, and no second accent colour.
+- At most one tinted card per window, and no second accent colour. The gallery is exempt: it shows every flavour at once.
 - A new button style uses `pointerFeedback(in:isPressed:)`, which brings hover, pressed, disabled and the focus shape.
 - Don't add inactive-window styles to panel or pop-up components. They could never show.
 

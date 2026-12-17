@@ -4,6 +4,8 @@ import Foundation
 /// The groovy one is only in English. Puns don't survive translation, and neither do translators.
 nonisolated struct Voice: Equatable {
     static let serious = Voice(isSerious: true)
+    /// In any other language, everyone gets the translated words. Half a sentence in each isn't a joke, it's an accident.
+    static let hasJokes = Bundle.main.preferredLocalizations.first == "en"
 
     /// "Keep It Serious" in Settings: the words macOS would use.
     var isSerious = false

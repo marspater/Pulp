@@ -138,14 +138,16 @@ private struct Details: View {
 
 private extension Reading {
     /// Whole numbers only. Neon gives a decimal point the width of a digit, which tears a number apart.
+    private var watt: String { String(localized: "W", comment: "The unit watt.") }
+
     var text: (number: String, unit: String) {
         // Adding zero turns "-0" into "0". Maths teachers may look away now.
         let whole = value.rounded() + 0
         switch kind {
         case .maximumCapacity: return ((isEstimate ? "≈" : "") + whole.formatted() + "%", "")
         case .cycleCount: return (whole.formatted(), "")
-        case .system, .charger: return (whole.formatted(), "W")
-        case .battery: return (whole.formatted(.number.sign(strategy: .always(includingZero: false))), "W")
+        case .system, .charger: return (whole.formatted(), watt)
+        case .battery: return (whole.formatted(.number.sign(strategy: .always(includingZero: false))), watt)
         case .temperature:
             let text = Measurement(value: value, unit: UnitTemperature.celsius).formatted(
                 .measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0))).attributed)

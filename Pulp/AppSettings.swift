@@ -50,7 +50,7 @@ final class AppSettings {
         }
     }
 
-    var voice: Voice { Voice(isSerious: isSerious, quip: quip) }
+    var voice: Voice { Voice(isSerious: isSerious || !Voice.hasJokes, quip: quip) }
 
     private let defaults: UserDefaults
 

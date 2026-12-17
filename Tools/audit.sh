@@ -13,6 +13,9 @@ rm -rf $out && mkdir -p $out
 build/audit/derived/Build/Products/Debug/Pulp.app/Contents/MacOS/Pulp \
   -demo audit -showsDevices YES -playsSounds NO -sendsNotifications NO -NSGlassTintAmount $tint 2>/dev/null |
   while read -r word name rect; do
-    if [[ $word == AUDIT ]]; then screencapture -x -R$rect $out/$name.png; fi
+    # screencapture sometimes needs a second look. Who doesn't.
+    if [[ $word == AUDIT ]]; then for _ in 1 2 3; do screencapture -x -R$rect $out/$name.png 2>/dev/null && break; sleep 0.2; done; fi
   done
+found=$(ls $out | wc -l | tr -d " ")
+[[ $found -eq 90 ]] || { echo "FAIL Only $found of 90 looks were captured. Is the screen locked?"; exit 1; }
 build/audit/contrast $out/*.png

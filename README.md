@@ -11,7 +11,7 @@ Your battery is a citrus slice with ten segments. It is a **tangerine** on batte
 - **Bluetooth devices** with their own levels and low battery alerts. Off until you turn it on, because macOS then asks for Bluetooth access.
 - **Menu bar icon** showing percentage, time, cycle count, nothing, or hidden.
 - **Notifications** that go quietly to Notification Center, or appear as banners when the pop-up is off.
-- **A voice of its own.** Your battery is "Running on Pulp", its cycles are "Squeezes", and the low battery warning has fifteen jokes before it starts over. Turn on **Keep It Serious** in Settings for the words macOS would use.
+- **A voice of its own.** Your battery is "Running on Pulp", its cycles are "Squeezes", and the low battery warning has fifteen jokes that take turns. Turn on **Keep It Serious** in Settings for the words macOS would use.
 - **Launch at login**, sound effects, Reduce Motion, and translations (partly) in 16 languages.
 
 Pulp makes no network requests and has no analytics, no updater and no dependencies.

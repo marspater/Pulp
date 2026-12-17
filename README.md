@@ -1,64 +1,91 @@
-# Pulp
+<div align="center">
 
-A battery companion for the Mac menu bar, made of fruit and Liquid Glass.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/header-dark.png">
+  <img src=".github/images/header-light.png" alt="Pulp: the panel with a battery at 64% as a slice of citrus, next to three pop-ups for plugging in, a low battery and a full one">
+</picture>
 
-Your battery is a citrus slice with ten segments. It is a **tangerine** on battery, a **lime** on the charger, a **lemon** in Low Power Mode and a **grapefruit** when it is time to find a cable.
+**A battery companion for the Mac menu bar, made of fruit and Liquid Glass.**
+
+![macOS 27.3](https://img.shields.io/badge/macOS-27.3-ff7a00?logo=apple&logoColor=white)
+![Apple silicon only](https://img.shields.io/badge/Apple_silicon-only-3fae2a)
+![Swift 6](https://img.shields.io/badge/Swift-6-f2b600?logo=swift&logoColor=white)
+![No dependencies](https://img.shields.io/badge/dependencies-none-e8245c)
+[![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-7a3b1d)](LICENSE)
+
+</div>
+
+## Pick your fruit
+
+Your battery is a citrus slice with ten segments, and the light behind it is your charge. The fruit tells you the rest:
+
+<div align="center">
+
+| <img src=".github/images/tangerine.png" width="64" alt=""> | <img src=".github/images/lime.png" width="64" alt=""> | <img src=".github/images/lemon.png" width="64" alt=""> | <img src=".github/images/grapefruit.png" width="64" alt=""> |
+|:---:|:---:|:---:|:---:|
+| **Tangerine** | **Lime** | **Lemon** | **Grapefruit** |
+| On battery | Plugged in | Low Power Mode | Low, or too hot |
+
+</div>
 
 ## What it does
 
-- **Pop-up** when you plug in, unplug, run low, reach your charge limit, get full or get too hot. Pick one of five positions, or turn it off.
-- **Panel** behind the menu bar icon: level, time remaining, maximum capacity, cycle count, charger wattage, and the power going into the battery and into the Mac.
-- **Bluetooth devices** with their own levels and low battery alerts. Off until you turn it on, because macOS then asks for Bluetooth access.
-- **Menu bar icon** showing percentage, time, cycle count, nothing, or hidden.
-- **Notifications** that go quietly to Notification Center, or appear as banners when the pop-up is off.
-- **A voice of its own.** Your battery is "Running on Pulp", its cycles are "Squeezes", and the low battery warning has fifteen jokes that take turns. Turn on **Keep It Serious** in Settings for the words macOS would use.
-- **Launch at login**, sound effects, Reduce Motion, and translations (partly) in 16 languages.
+| Part | What you get |
+|---|---|
+| **Pop-up** | Appears when you plug in, unplug, run low, reach your charge limit, get full or get too hot. Five positions, or none. |
+| **Panel** | Level, time left, maximum capacity, cycle count, charger wattage, and the power going into the battery and into the Mac. |
+| **Bluetooth devices** | Their own levels and low battery alerts. Off until you turn it on, because macOS then asks for Bluetooth access. |
+| **Menu bar icon** | With percentage, time, cycle count or nothing next to it. Or no icon at all. |
+| **Notifications** | Go quietly to Notification Center, or appear as banners when the pop-up is off. |
+| **Languages** | English and Ukrainian in full, 15 more in part. |
+| **Launch at Login** | If you want. Pulp doesn't invite itself. |
 
-Pulp makes no network requests and has no analytics, no updater and no dependencies.
+**It also talks.** Your battery is "Running Free", its cycles are "Squeezes", and the low battery warning has fifteen jokes that take turns. Not in the mood? **Keep It Serious** in Settings brings back the words macOS would use.
 
-## Requirements
+**It keeps to itself.** No network requests, no analytics, no updater.
 
-- macOS 27.3 on a Mac with Apple silicon
-- Xcode 27.3 with Swift 6.4 or later, to build it, and its Metal toolchain: `xcodebuild -downloadComponent MetalToolchain`
+## Build it
 
-## Build
+You need a Mac with Apple silicon, macOS 27.3 and Xcode 27.3.
 
 ```bash
-git clone https://github.com/marspater/Pulp.git
-cd Pulp
+xcodebuild -downloadComponent MetalToolchain   # once, for the fruit
+git clone https://github.com/marspater/Pulp.git && cd Pulp
 xcodebuild -project Pulp.xcodeproj -scheme Pulp -configuration Release -derivedDataPath build build
 open build/Build/Products/Release
 ```
 
-Then drag `Pulp.app` to Applications. The build is signed to run locally and is not notarized.
+Then drag `Pulp.app` to Applications. It is signed to run locally and not notarized.
+
+<details>
+<summary><b>Tests and demo</b></summary>
+
+<br>
 
 ```bash
 xcodebuild -project Pulp.xcodeproj -scheme Pulp -derivedDataPath build test
 ```
 
-To see the battery events without touching a cable, run a debug build with `-demo events` or `-demo panel`.
+To see the battery events without touching a cable, run a debug build with `-demo events` or `-demo panel`. `Tools/audit.sh` photographs the panel and the pop-up in 90 looks and measures the contrast of their text.
 
-## How it works
+</details>
+
+## Under the peel
 
 | Folder | Contents |
 |---|---|
-| `Core` | `AppModel`, settings, the words, the alert rules, immutable readings with the parsers that make them, and the two monitors that talk to the hardware. No interface, so the tests run without launching the app. |
-| `Pulp` | The app delegate, notifications and the demo. |
-| `Pulp/Windows` | The status item, its panel and the pop-up. |
-| `Pulp/Views` | What is inside those windows. |
-| `DesignSystem` | Tokens (`BrandTheme`, `ColorToken`, `Flavor`, `MotionTokens`), components, the Metal shader that draws the fruit, the font for numbers, and a gallery of them. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
+| `Core` | The model, settings, words, alert rules, parsers and the two monitors that talk to the hardware. No interface, so the tests run without launching the app. |
+| `Pulp` | The app itself: windows, views, notifications and the demo. |
+| `DesignSystem` | Colours, type, motion, components and the Metal shader that draws the fruit. The rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
+| `Tools` | The contrast audit, and the coverage report for SonarQube. |
 
-- **Readings are pushed.** macOS tells Pulp when the power source changes. Only an open panel refreshes on a schedule, every 3 seconds, and connected Bluetooth devices are read about every 10 minutes.
-- **Closed windows have no content.** The views are removed, not hidden, so nothing can animate in the background or while the display sleeps.
-- **Strict concurrency.** Swift 6 mode with complete checking. The interface lives on the main actor, hardware reads in an actor, and only `Sendable` values cross between them.
+- **It sleeps when you don't look.** macOS tells Pulp when the battery changes. Only an open panel refreshes on a schedule, every 3 seconds, and connected Bluetooth devices are read about every 10 minutes.
+- **Closed windows are empty.** The views are removed, not hidden, so nothing can animate in the background.
+- **Strict concurrency.** Swift 6 mode with complete checking. The interface lives on the main actor, hardware reads in an actor.
 - **No App Sandbox.** Battery details come from the I/O Registry and `system_profiler`, which the sandbox blocks. Release builds use the Hardened Runtime with no exceptions.
 
-Some Bluetooth devices don't report a battery level to macOS at all. Pulp then lists them without one.
+Some Bluetooth devices never tell macOS their battery level. Pulp lists them without one.
 
-## Credits
+## License
 
-Pulp is a fork of [BatteryBoi](https://github.com/thebarbican19/BatteryBoi) by Joe Barbour. The idea, the pop-up and many of the translations are theirs; the code was rewritten for macOS 27. See [NOTICE](NOTICE) and [MIGRATION_AUDIT.md](MIGRATION_AUDIT.md).
-
-Numbers are set in [Monaspace Neon](https://github.com/githubnext/monaspace) by GitHub, under the [SIL Open Font License](DesignSystem/Fonts/MonaspaceNeon-LICENSE.txt).
-
-Licensed under the [GNU General Public License v3.0](LICENSE), like the original.
+[GPL-3.0](LICENSE). Credits are in [NOTICE](NOTICE).

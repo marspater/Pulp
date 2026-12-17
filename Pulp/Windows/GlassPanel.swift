@@ -30,7 +30,7 @@ final class GlassPanel: NSPanel {
     }
 
     func present(_ view: some View) {
-        // These windows are often not key, and inactive glass loses its tint.
+        // These windows are often not key, and would draw their controls as disabled.
         contentView = NSHostingView(rootView: view.environment(\.appearsActive, true))
         orderFrontRegardless()
         if acceptsKey { makeKey() }

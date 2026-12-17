@@ -22,7 +22,6 @@ final class PeripheralMonitor: NSObject {
         self.onChange = onChange
         super.init()
         central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
-        connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
         // AirPods and Magic accessories don't announce battery changes, so look again every ten minutes,
         // and only while something is connected. The wide tolerance lets macOS batch the wake-up.
         slowRefresh = Task { [weak self] in
@@ -32,7 +31,6 @@ final class PeripheralMonitor: NSObject {
                 if !disconnectObservers.isEmpty { refresh() }
             }
         }
-        refresh()
     }
 
     func stop() {
@@ -46,6 +44,12 @@ final class PeripheralMonitor: NSObject {
     }
 
     func refresh() {
+        // IOBluetooth blocks the calling thread while macOS asks for access. CoreBluetooth doesn't, so it goes first,
+        // and nothing here touches IOBluetooth until it reports that Bluetooth is on and allowed.
+        guard central?.state == .poweredOn else { return onChange([]) }
+        if connectObserver == nil {
+            connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
+        }
         let connected = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
         for device in connected {
             let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
@@ -82,7 +86,7 @@ final class PeripheralMonitor: NSObject {
 
     /// Third-party Low Energy devices: the standard Battery Service, which also pushes changes.
     private func readBatteryServices() {
-        guard let central, central.state == .poweredOn else { return }
+        guard let central else { return }
         for peripheral in central.retrieveConnectedPeripherals(withServices: [Self.batteryService])
         where peripherals[peripheral.identifier] == nil {
             peripherals[peripheral.identifier] = peripheral
@@ -94,12 +98,11 @@ final class PeripheralMonitor: NSObject {
 
 extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if central.state == .poweredOn {
-            refresh()
-        } else {
+        if central.state != .poweredOn {
             peripherals = [:]
             gattLevels = [:]
         }
+        refresh()
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {

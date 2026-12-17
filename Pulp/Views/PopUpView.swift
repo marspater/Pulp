@@ -40,8 +40,7 @@ struct PopUpView: View {
                 .frame(width: state.isExpanded ? 350 : 84, height: 84)
                 .contentShape(.capsule)
                 .onTapGesture(perform: onClick)
-                // On the glass, not in it: glass ignores its tint in a window that is never key.
-                .background(flavor.rind.opacity(0.22).gradient, in: .capsule)
+                .juiced(with: flavor.rind, in: .capsule)
                 .glassEffect(.regular.interactive(), in: .capsule)
                 .glassEffectID("drop", in: glass)
                 .glassEffectTransition(.materialize)

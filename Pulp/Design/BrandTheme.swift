@@ -55,7 +55,6 @@ enum Flavor {
         case .strawberry: Color(hex: 0xF0234B)
         }
     }
-
 }
 
 extension Color {
@@ -68,8 +67,14 @@ extension Color {
 extension View {
     /// A Liquid Glass card. Keep cards side by side in one `GlassEffectContainer`, never glass on glass.
     func glassCard(_ id: String, in namespace: Namespace.ID, tint: Color? = nil) -> some View {
-        glassEffect(.regular.tint(tint?.opacity(0.18)), in: .rect(cornerRadius: BrandTheme.Radius.card))
+        juiced(with: tint, in: .rect(cornerRadius: BrandTheme.Radius.card))
+            .glassEffect(.regular, in: .rect(cornerRadius: BrandTheme.Radius.card))
             .glassEffectID(id, in: namespace)
             .glassEffectTransition(.materialize)
+    }
+
+    /// Colour on the glass instead of `Glass.tint`, which disappears whenever the window isn't key.
+    func juiced(with tint: Color?, in shape: some Shape) -> some View {
+        background((tint ?? .clear).opacity(tint == nil ? 0 : 0.22).gradient, in: shape)
     }
 }

@@ -1,3 +1,4 @@
+import CoreBluetooth
 import SwiftUI
 
 enum PanelAction { case settings, quit }
@@ -207,9 +208,10 @@ private struct DevicesCard: View {
                     model.settings.showsDevices = true
                 }
             } else if model.devices.isEmpty {
-                Text("No Connected Devices")
+                Text(CBCentralManager.authorization == .denied
+                    ? "Allow Bluetooth for Pulp in System Settings." : "No Connected Devices")
                     .font(BrandTheme.Typeface.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary.opacity(0.75))
                     .frame(maxWidth: .infinity, minHeight: 36)
             } else {
                 ScrollView {

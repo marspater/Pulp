@@ -50,7 +50,9 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     }
 
     func close() {
-        if let session = item.expandedInterfaceSession { session.cancel() } else { dismiss(animated: true) }
+        // Ending the session also calls `dismiss`, but only if the system still considers it running.
+        item.expandedInterfaceSession?.cancel()
+        dismiss(animated: true)
     }
 
     // MARK: Expanded interface

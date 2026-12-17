@@ -36,6 +36,11 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("Show Bluetooth Devices", isOn: $settings.showsDevices)
             }
+            Section {
+                Toggle("Keep It Serious", isOn: $settings.isSerious)
+            } footer: {
+                Text(verbatim: settings.isSerious ? "Very well. The fruit stays, though." : "Swaps the puns for plain macOS words.")
+            }
         }
         .formStyle(.grouped)
         .sensoryFeedback(.alignment, trigger: settings.menuBarStyle)

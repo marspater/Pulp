@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A number with its unit, and its name below.
 struct Metric: View {
-    let title: LocalizedStringKey
+    let title: String
     let number: String
     var unit = ""
     let value: Double
@@ -31,7 +31,7 @@ struct Metric: View {
 
 /// What a section says when there is nothing to list.
 struct Notice: View {
-    let text: LocalizedStringKey
+    let text: String
 
     var body: some View {
         Text(text)

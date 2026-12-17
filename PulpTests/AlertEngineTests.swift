@@ -55,11 +55,11 @@ struct AlertEngineTests {
         func mouse(_ level: Int?) -> [BluetoothDeviceBattery] { [.init(id: "m", name: "Mouse", main: level)] }
         let rules = AlertRules()
         #expect(engine.events(for: mouse(25), rules: rules).isEmpty)
-        #expect(engine.events(for: mouse(18), rules: rules) == [.deviceLow(name: "Mouse", level: 18)])
+        #expect(engine.events(for: mouse(18), rules: rules) == [.deviceLow(name: "Mouse", kind: .other, level: 18)])
         #expect(engine.events(for: [], rules: rules).isEmpty)
         #expect(engine.events(for: mouse(nil), rules: rules).isEmpty)
         #expect(engine.events(for: mouse(17), rules: rules).isEmpty)
         #expect(engine.events(for: mouse(90), rules: rules).isEmpty)
-        #expect(engine.events(for: mouse(20), rules: rules) == [.deviceLow(name: "Mouse", level: 20)])
+        #expect(engine.events(for: mouse(20), rules: rules) == [.deviceLow(name: "Mouse", kind: .other, level: 20)])
     }
 }

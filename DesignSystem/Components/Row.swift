@@ -77,7 +77,7 @@ struct DeviceRow: View {
 
 /// Opens and closes more of the section it is in.
 struct DisclosureRow: View {
-    let title: LocalizedStringKey
+    let title: String
     @Binding var isExpanded: Bool
 
     var body: some View {

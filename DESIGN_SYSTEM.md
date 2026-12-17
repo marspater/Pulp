@@ -89,6 +89,15 @@ Pulp has no sidebar, toolbar, table, search field, text field, sheet or inspecto
 
 ## Words
 
+Pulp has two voices, and both are in `Core/Voice.swift`. The groovy one is the default. **Keep It Serious** in Settings switches to the words macOS would use.
+
+- **Every joke stands on a fact.** The number, the time or the instruction stays. "Single Digits, Baby" has 8% next to it, and "Turning Into Marmalade" is followed by "Your Mac is too hot."
+- **Every joke has a translation.** `.plainly(…)` gives the plain word to the pointer and to VoiceOver.
+- **Every joke fits on its line.** `VoiceTests` measures them in the real fonts. Too long? Make it shorter, not the font smaller.
+- **No joke twice in a row.** Low battery warnings take turns, also after a restart.
+- **Settings, permissions and errors don't joke.** That's where people are already annoyed.
+- A new line always comes in both voices.
+
 - Title Case for buttons, menus and labels. Sentence case, with a full stop, for messages.
 - Say what happened or what to do: "Allow Bluetooth for Pulp in System Settings." Never "Something went wrong".
 - `…` for an action that opens something else, or for work in progress. Never three dots.

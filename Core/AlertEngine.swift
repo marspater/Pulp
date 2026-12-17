@@ -7,7 +7,7 @@ nonisolated enum PowerEvent: Sendable, Equatable {
     case chargeLimit(Int)
     case full
     case overheating
-    case deviceLow(name: String, level: Int)
+    case deviceLow(name: String, kind: BluetoothDeviceBattery.Kind, level: Int)
 }
 
 nonisolated struct AlertRules: Sendable, Equatable {
@@ -66,7 +66,7 @@ nonisolated struct AlertEngine: Sendable {
             guard rules.deviceLow > 0, let level = device.level else { return nil }
             if level >= rules.deviceLow + Self.margin { firedDevices.remove(device.id) }
             guard level <= rules.deviceLow, firedDevices.insert(device.id).inserted else { return nil }
-            return .deviceLow(name: device.name, level: level)
+            return .deviceLow(name: device.name, kind: device.kind, level: level)
         }
     }
 }

@@ -34,6 +34,7 @@ Read `DESIGN_SYSTEM.md` before changing anything people can see. These rules are
 4. Never put raw colours, sizes, radii, fonts or animations in a screen. `DesignRulesTests` fails on them. Extend the tokens instead of excluding a file.
 
 ## Any text
+- Words about a battery go into `Core/Voice.swift`, in both voices. A joke needs `.plainly(…)` where it replaces a label, and must pass `VoiceTests`.
 - Numbers on their own use `.number(…)`, words and units `BrandTheme.Typeface`. Whole numbers only, nothing thin.
 - Title Case for controls, sentence case with a full stop for messages, `…` instead of three dots.
 - Errors say what happened and what to do.

@@ -25,10 +25,10 @@ struct PopUpView: View {
                 .reacts(Reaction(state.event), trigger: state.count)
             if state.isExpanded {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(state.event.title(model.snapshot))
+                    Text(title)
                         .font(BrandTheme.Typeface.headline)
                         .lineLimit(1)
-                    Text(state.event.message(model.snapshot))
+                    Text(model.settings.voice.message(state.event, model.snapshot))
                         .font(BrandTheme.Typeface.caption)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(2)
@@ -36,7 +36,7 @@ struct PopUpView: View {
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .transition(MotionTokens.isReduced ? .opacity : AnyTransition(.blurReplace))
-                if let level, !titleHasLevel {
+                if let level, !title.contains("\(level)%") {
                     Text("\(level)%")
                         .number(.level)
                         .contentTransition(.numericText(value: Double(level)))
@@ -58,20 +58,9 @@ struct PopUpView: View {
         }
     }
 
-    private var titleHasLevel: Bool {
-        switch state.event {
-        case .low, .chargeLimit: true
-        default: false
-        }
-    }
+    private var title: String { model.settings.voice.title(state.event) }
 
-    private var level: Int? {
-        switch state.event {
-        case .deviceLow(_, let level): level
-        case .overheating: nil
-        default: model.snapshot?.level
-        }
-    }
+    private var level: Int? { state.event == .overheating ? nil : state.event.level ?? model.snapshot?.level }
 
     /// A low battery starts full of light, which then sinks to what is left.
     /// Theatrical, but so is 5% at the airport.

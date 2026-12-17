@@ -20,6 +20,8 @@ final class GlassPanel: NSPanel {
         level = .popUpMenu
         animationBehavior = .none
         isReleasedWhenClosed = false
+        // Pulp is never the active app, and the jokes need their footnotes.
+        allowsToolTipsWhenApplicationIsInactive = true
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
     }
 

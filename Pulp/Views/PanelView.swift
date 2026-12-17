@@ -31,11 +31,13 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack {
-            Button("Settings…") { perform(.settings) }
+            Button(model.settings.voice.settings) { perform(.settings) }
                 .keyboardShortcut(",")
+                .plainly(Voice.serious.settings)
             Spacer()
-            Button("Quit") { perform(.quit) }
+            Button(model.settings.voice.quit) { perform(.quit) }
                 .keyboardShortcut("q")
+                .plainly(Voice.serious.quit)
         }
         .font(BrandTheme.Typeface.label)
         .buttonStyle(.footer)
@@ -76,9 +78,10 @@ private struct Hero: View {
             .accessibilityElement(children: .combine)
 
             if model.selectedDevice == nil, let snapshot = model.snapshot {
-                DisclosureRow(title: "Details", isExpanded: $presence.showsDetails)
+                DisclosureRow(title: voice.details, isExpanded: $presence.showsDetails)
+                    .plainly(Voice.serious.details)
                 if presence.showsDetails {
-                    Details(readings: snapshot.readings(health: model.health))
+                    Details(readings: snapshot.readings(health: model.health), voice: voice)
                         .padding(BrandTheme.Space.xs)
                         .transition(.opacity)
                 }
@@ -89,6 +92,9 @@ private struct Hero: View {
         .animation(MotionTokens.morph, value: model.selectedDeviceID)
     }
 
+    private var voice: Voice { model.settings.voice }
+    private var isLow: Bool { model.flavor == .grapefruit }
+
     private var level: Int? {
         if let device = model.selectedDevice { device.level } else { model.snapshot?.level }
     }
@@ -97,7 +103,7 @@ private struct Hero: View {
         if let device = model.selectedDevice {
             Text(device.name).lineLimit(1)
         } else if let snapshot = model.snapshot {
-            Text(snapshot.headline)
+            Text(voice.headline(snapshot, isLow: isLow, isLowPowerMode: model.isLowPowerMode))
         } else {
             Text("No Battery")
         }
@@ -105,52 +111,27 @@ private struct Hero: View {
 
     @ViewBuilder private var subtitle: some View {
         if let device = model.selectedDevice {
-            if device.level == nil {
-                Text("No Battery Information")
-            } else if let parts = device.parts {
-                Text(parts)
-            }
+            let text = voice.summary(device, isLow: isLow)
+            if !text.isEmpty { Text(text) }
         } else if let snapshot = model.snapshot {
-            Text(snapshot.summary)
+            Text(voice.summary(snapshot, isLow: isLow))
             if model.isLowPowerMode { Label("Low Power Mode", systemImage: "leaf.fill") }
         }
     }
 }
 
-private extension BluetoothDeviceBattery {
-    var parts: String? {
-        let parts = [
-            left.map { String(localized: "Left \($0)%") },
-            right.map { String(localized: "Right \($0)%") },
-            chargingCase.map { String(localized: "Case \($0)%") },
-        ].compactMap(\.self)
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
-
 private struct Details: View {
     let readings: [Reading]
+    let voice: Voice
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: BrandTheme.Space.m), count: 2),
                   alignment: .leading, spacing: BrandTheme.Space.s) {
             ForEach(readings, id: \.kind) { reading in
                 let (number, unit) = reading.text
-                Metric(title: reading.kind.title, number: number, unit: unit, value: reading.value)
+                Metric(title: voice.label(reading.kind), number: number, unit: unit, value: reading.value)
+                    .plainly([number, unit, Voice.serious.label(reading.kind)].filter { !$0.isEmpty }.joined(separator: " "))
             }
-        }
-    }
-}
-
-private extension Reading.Kind {
-    var title: LocalizedStringKey {
-        switch self {
-        case .maximumCapacity: "Maximum Capacity"
-        case .cycleCount: "Cycle Count"
-        case .system: "This Mac"
-        case .temperature: "Temperature"
-        case .charger: "Charger"
-        case .battery: "Battery"
         }
     }
 }
@@ -191,7 +172,7 @@ private struct Devices: View {
                 .buttonStyle(.row)
             } else if model.devices.isEmpty {
                 Notice(text: CBCentralManager.authorization == .denied
-                    ? "Allow Bluetooth for Pulp in System Settings." : "No connected devices.")
+                    ? String(localized: "Allow Bluetooth for Pulp in System Settings.") : model.settings.voice.noDevices)
             } else {
                 list
             }
@@ -214,11 +195,12 @@ private struct Devices: View {
                     ) { model.selectedDeviceID = nil }
                 }
                 ForEach(model.devices) { device in
+                    let flavor = Flavor(deviceLevel: device.level ?? 0, lowThreshold: model.settings.rules.deviceLow)
                     DeviceRow(
-                        name: device.name, symbol: device.kind.symbol, level: device.level,
-                        flavor: Flavor(deviceLevel: device.level ?? 0, lowThreshold: model.settings.rules.deviceLow),
+                        name: device.name, symbol: device.kind.symbol, level: device.level, flavor: flavor,
                         isSelected: model.selectedDeviceID == device.id, selection: selection
                     ) { model.selectedDeviceID = device.id }
+                    .help(model.settings.voice.summary(device, isLow: flavor == .grapefruit))
                 }
             }
         }

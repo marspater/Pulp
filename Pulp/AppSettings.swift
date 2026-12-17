@@ -38,6 +38,10 @@ final class AppSettings {
     var playsSounds: Bool { didSet { defaults.set(playsSounds, forKey: "playsSounds") } }
     /// Off until asked for, because turning it on makes macOS ask for Bluetooth access.
     var showsDevices: Bool { didSet { defaults.set(showsDevices, forKey: "showsDevices") } }
+    /// Back to the words macOS would use. Off by default, because where is the fun in that.
+    var isSerious: Bool { didSet { defaults.set(isSerious, forKey: "isSerious") } }
+    /// How many low battery warnings there were. Survives a restart, or every morning would start with the same joke.
+    var quip: Int { didSet { defaults.set(quip, forKey: "quip") } }
     var rules: AlertRules {
         didSet {
             defaults.set(rules.low, forKey: "lowThreshold")
@@ -45,6 +49,8 @@ final class AppSettings {
             defaults.set(rules.deviceLow, forKey: "deviceLowThreshold")
         }
     }
+
+    var voice: Voice { Voice(isSerious: isSerious, quip: quip) }
 
     private let defaults: UserDefaults
 
@@ -60,6 +66,8 @@ final class AppSettings {
         sendsNotifications = bool("sendsNotifications", default: true)
         playsSounds = bool("playsSounds", default: true)
         showsDevices = bool("showsDevices", default: false)
+        isSerious = bool("isSerious", default: false)
+        quip = int("quip", default: 0)
         let standard = AlertRules()
         rules = AlertRules(low: int("lowThreshold", default: standard.low),
                            chargeLimit: int("chargeLimit", default: standard.chargeLimit),

@@ -102,6 +102,7 @@ final class AppModel {
     }
 
     private func send(_ event: PowerEvent) {
+        if case .low = event { settings.quip += 1 }
         lastEvent = (event, (lastEvent?.count ?? 0) + 1)
         onEvent(event)
     }

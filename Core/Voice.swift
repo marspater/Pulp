@@ -1,0 +1,223 @@
+import Foundation
+
+/// Every word that the panel, the pop-up and the notifications say about a battery, in two voices.
+/// The groovy one is only in English. Puns don't survive translation, and neither do translators.
+nonisolated struct Voice: Equatable {
+    static let serious = Voice(isSerious: true)
+
+    /// "Keep It Serious" in Settings: the words macOS would use.
+    var isSerious = false
+    /// Counts low battery warnings, so that each one gets the next joke. Not random: random repeats itself,
+    /// and a joke that does that is a dad.
+    var quip = 0
+
+    // MARK: Panel
+
+    func headline(_ snapshot: BatterySnapshot, isLow: Bool, isLowPowerMode: Bool) -> String {
+        if isSerious {
+            return switch snapshot.state {
+            case .discharging: String(localized: "On Battery")
+            case .charging: String(localized: "Charging…")
+            case .holding: String(localized: "Not Charging")
+            case .full: String(localized: "Charging Complete")
+            }
+        }
+        return switch snapshot.state {
+        case .discharging where isLow: "Running on Pulp"
+        // The lemon next to it finishes the sentence.
+        case .discharging where isLowPowerMode: "Easy Peasy"
+        case .discharging: "Running Free"
+        case .charging: "Sipping Watts"
+        case .holding: "Taking Five"
+        case .full: "Peak Ripeness"
+        }
+    }
+
+    /// One line about time.
+    func summary(_ snapshot: BatterySnapshot, isLow: Bool = false) -> AttributedString {
+        if isSerious {
+            switch snapshot.state {
+            case .full: return AttributedString(localized: "Your battery is fully charged.")
+            case .holding: return AttributedString(localized: "Holding at \(snapshot.level)% to protect the battery.")
+            case .charging:
+                guard let time = snapshot.timeWhenFull else { return AttributedString(localized: "Calculating…") }
+                return AttributedString(localized: "Fully charged at **\(time)**.")
+            case .discharging:
+                guard let time = snapshot.timeLeft(.wide) else { return AttributedString(localized: "Calculating…") }
+                return AttributedString(localized: "**\(time)** until empty")
+            }
+        }
+        return switch snapshot.state {
+        case .full: "Nothing left to squeeze in."
+        case .holding: groovy("Parked at \(snapshot.level)%. It’s self-care.")
+        case .charging: snapshot.timeWhenFull.map { groovy("Full pulp by **\($0)**") } ?? "Checking the vibes…"
+        case .discharging:
+            snapshot.timeLeft(.narrow).map { groovy("**\($0)** " + (isLow ? "till lights out" : "of juice left")) }
+                ?? "Checking the vibes…"
+        }
+    }
+
+    func label(_ kind: Reading.Kind) -> String {
+        if isSerious {
+            return switch kind {
+            case .maximumCapacity: String(localized: "Maximum Capacity")
+            case .cycleCount: String(localized: "Cycle Count")
+            case .system: String(localized: "This Mac")
+            case .temperature: String(localized: "Temperature")
+            case .charger: String(localized: "Charger")
+            case .battery: String(localized: "Battery")
+            }
+        }
+        return switch kind {
+        case .maximumCapacity: "Freshness"
+        case .cycleCount: "Squeezes"
+        case .system: "Thirst"
+        case .temperature: "Toastiness"
+        case .charger: "Wall Tap"
+        case .battery: "Juice Flow"
+        }
+    }
+
+    var details: String { isSerious ? String(localized: "Details") : "Under the Peel" }
+    var settings: String { isSerious ? String(localized: "Settings…") : "Dial It In…" }
+    var quit: String { isSerious ? String(localized: "Quit") : "Peace Out" }
+    var noDevices: String { isSerious ? String(localized: "No connected devices.") : "No other fruit in the bowl." }
+
+    /// What there is to say about a device besides its level.
+    func summary(_ device: BluetoothDeviceBattery, isLow: Bool) -> String {
+        guard device.level != nil else {
+            return isSerious ? String(localized: "No Battery Information") : "Refuses to say. Suspicious."
+        }
+        let parts = isSerious
+            ? [device.left.map { String(localized: "Left \($0)%") }, device.right.map { String(localized: "Right \($0)%") },
+               device.chargingCase.map { String(localized: "Case \($0)%") }]
+            : [device.left.map { "L \($0)%" }, device.right.map { "R \($0)%" }, device.chargingCase.map { "Case \($0)%" }]
+        // With thin spaces, it fits on one line with 5 points to spare. With normal ones, it misses by 1.
+        var lines = [parts.compactMap(\.self).joined(separator: isSerious ? " · " : "\u{2009}·\u{2009}")]
+        if !isSerious {
+            if isLow {
+                lines.append(nudge(device.kind, name: device.name))
+            } else if let left = device.left, let right = device.right, abs(left - right) >= 15 {
+                lines.append("\(left > right ? "Lefty" : "Righty")’s showing off.")
+            }
+        }
+        return lines.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    // MARK: Events
+
+    func title(_ event: PowerEvent) -> String {
+        if isSerious {
+            return switch event {
+            case .pluggedIn: String(localized: "Charging…")
+            case .unplugged: String(localized: "Charger Removed")
+            case .low(let level), .chargeLimit(let level): String(localized: "\(level)% Remaining")
+            case .full: String(localized: "Charging Complete")
+            case .overheating: String(localized: "Overheating")
+            case .deviceLow(let name, _, _): name
+            }
+        }
+        return switch event {
+        case .pluggedIn: "Juice Incoming"
+        case .unplugged: "Untethered"
+        case .low(let level): level < 10 ? "Single Digits, Baby" : "\(level)% — Getting Pulpy"
+        case .chargeLimit(let level): "\(level)% — Ripe Enough"
+        case .full: "Fully Ripe"
+        case .overheating: "Turning Into Marmalade"
+        case .deviceLow(let name, _, _): name
+        }
+    }
+
+    /// Plug events read the live snapshot, because macOS needs a moment to estimate the time after a change.
+    func message(_ event: PowerEvent, _ snapshot: BatterySnapshot?) -> AttributedString {
+        if isSerious {
+            return switch event {
+            case .pluggedIn, .unplugged: snapshot.map { summary($0) } ?? AttributedString(localized: "Calculating…")
+            case .low: AttributedString(localized: "Time to grab the cable!")
+            case .chargeLimit: AttributedString(localized: "Consider unplugging to preserve battery health.")
+            case .full: AttributedString(localized: "Your battery is fully charged.")
+            case .overheating: AttributedString(localized: "High temperatures can deplete your battery more quickly and cause long-term damage.")
+            case .deviceLow(_, _, let level): AttributedString(localized: "\(level)% Remaining")
+            }
+        }
+        switch event {
+        case .pluggedIn, .unplugged:
+            guard let snapshot else { return "Doing the math…" }
+            return switch snapshot.state {
+            case .charging: snapshot.timeWhenFull.map { groovy("Topped off by **\($0)**") } ?? "Doing the math…"
+            case .discharging: snapshot.timeLeft(.narrow).map { groovy("**\($0)** of freedom left") } ?? "Doing the math…"
+            case .holding, .full: summary(snapshot)
+            }
+        case .low(let level):
+            let quips = level < 10 ? Self.lastWords : Self.warnings
+            return AttributedString(quips[quip % quips.count])
+        case .chargeLimit: return "Unplug now and it’ll age gracefully."
+        case .full: return "Unplug and go cause chaos."
+        // The only one that must not need explaining.
+        case .overheating: return "Your Mac is too hot. Give it some air."
+        case .deviceLow(let name, let kind, _): return AttributedString(nudge(kind, name: name))
+        }
+    }
+
+    static let warnings = [
+        "Summon the cable, hero.",
+        "What’s left is mostly seeds.",
+        "The cable misses you. It told me.",
+        // Not even a joke: two nails and a lemon make a battery.
+        "A lemon and two nails could do better.",
+        "Somewhere, a wall socket feels ignored.",
+        "Vitamin C won’t fix this. A cable will.",
+        "This is not a drill. It’s a juicer.",
+        "You and the charger should talk.",
+        "Bold of you to leave the cable behind.",
+        "Squeeze faster or plug in.",
+    ]
+
+    static let lastWords = [
+        "Plug it in or start praying.",
+        "Save your work. Then your dignity.",
+        "Any last words? Type fast.",
+        "This is the part where you run.",
+        "Tell the cable I loved it.",
+    ]
+
+    /// What a thirsty accessory deserves to hear.
+    func nudge(_ kind: BluetoothDeviceBattery.Kind, name: String) -> String {
+        switch kind {
+        // Its charging port is on the belly. Somebody in Cupertino signed that off.
+        case .mouse: name.contains("Magic Mouse") ? "Needs a belly-up nap soon." : "Almost out of squeak."
+        case .headphones, .earbuds: "Going acoustic soon."
+        case .keyboard: "Type your goodbyes."
+        case .trackpad: "Losing its touch."
+        case .gamepad: "Save your game."
+        case .speaker: "Last song, people."
+        case .other: "Could use a snack."
+        }
+    }
+
+    private func groovy(_ markdown: String) -> AttributedString {
+        (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
+    }
+}
+
+nonisolated extension PowerEvent {
+    /// The level that set it off.
+    var level: Int? {
+        switch self {
+        case .low(let level), .chargeLimit(let level), .deviceLow(_, _, let level): level
+        case .pluggedIn, .unplugged, .full, .overheating: nil
+        }
+    }
+}
+
+private nonisolated extension BatterySnapshot {
+    var timeWhenFull: String? {
+        minutesRemaining.map {
+            Date.now.addingTimeInterval(Double($0) * 60).formatted(date: .omitted, time: .shortened)
+        }
+    }
+
+    func timeLeft(_ width: Duration.UnitsFormatStyle.UnitWidth) -> String? {
+        minutesRemaining.map { Duration.seconds($0 * 60).formatted(.units(allowed: [.hours, .minutes], width: width)) }
+    }
+}

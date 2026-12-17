@@ -56,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if settings.showsPopUp, !statusItem.isOpen { popUp.show(event) }
         }
         if settings.sendsNotifications, event.isNotable {
-            Task { await Notifier.send(event, snapshot: model.snapshot, asBanner: !settings.showsPopUp) }
+            Task { await Notifier.send(event, snapshot: model.snapshot, voice: settings.voice, asBanner: !settings.showsPopUp) }
         }
     }
 

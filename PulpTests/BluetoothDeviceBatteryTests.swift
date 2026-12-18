@@ -28,7 +28,7 @@ struct BluetoothDeviceBatteryTests {
         let roster = Device.roster(
             connected: [Device(id: "m", name: "Gaming Mouse"), Device(id: "k", name: "Desk Keyboard")],
             profiler: [], hid: [Device(id: "k", name: "Magic Keyboard", kind: .keyboard, main: 90)],
-            gatt: ["Gaming Mouse": 55, "Desk Keyboard": 1]
+            gatt: [("Gaming Mouse", 55), ("Desk Keyboard", 1)]
         )
         #expect(roster.map(\.id) == ["m", "k"])
         #expect(roster.map(\.level) == [55, 90])
@@ -49,7 +49,7 @@ struct BluetoothDeviceBatteryTests {
         #expect(reported.map(\.id).sorted() == ["aa-bb-cc-00-11-22", "aa-bb-cc-00-11-33"])
         let roster = Device.roster(
             connected: [Device(id: "aa-bb-cc-00-11-22", name: "My AirPods", kind: .earbuds)],
-            profiler: reported, hid: [], gatt: [:])
+            profiler: reported, hid: [], gatt: [])
         #expect(roster == [Device(id: "aa-bb-cc-00-11-22", name: "My AirPods", kind: .earbuds, left: 72, right: 80)])
         #expect(Device.devices(profilerJSON: Data("nonsense".utf8)).isEmpty)
     }
@@ -70,12 +70,12 @@ struct BluetoothDeviceBatteryTests {
                    Device(id: "s", name: "Speaker", main: 60)]
         let roster = Device.roster(
             connected: old.map { Device(id: $0.id, name: $0.name) }, profiler: old,
-            hid: [Device(id: "m", name: "Magic Mouse", main: 8)], gatt: ["Gaming Mouse": 12])
+            hid: [Device(id: "m", name: "Magic Mouse", main: 8)], gatt: [("Gaming Mouse", 12)])
         #expect(roster.map(\.level) == [8, 12, 60])
     }
 
     @Test func disconnectedDevicesLeaveTheRoster() {
-        let gatt = ["Gaming Mouse": 55]
+        let gatt: [(name: String, level: Int?)] = [("Gaming Mouse", 55)]
         let mouse = Device(id: "m", name: "Gaming Mouse")
         #expect(Device.roster(connected: [mouse], profiler: [], hid: [], gatt: gatt).count == 1)
         #expect(Device.roster(connected: [], profiler: [], hid: [], gatt: gatt).isEmpty)
@@ -84,9 +84,28 @@ struct BluetoothDeviceBatteryTests {
     @Test func deviceWithoutBatteryIsListedLast() {
         let roster = Device.roster(
             connected: [Device(id: "s", name: "Speaker"), Device(id: "a", name: "AirPods", left: 100)],
-            profiler: [], hid: [], gatt: ["Speaker": 0])
+            profiler: [], hid: [], gatt: [("Speaker", nil)])
         #expect(roster.map(\.id) == ["a", "s"])
         #expect(roster.last?.level == nil)
+    }
+
+    /// Battery Level 0 is a flat battery, not a shrug. Anything past 100 is still nonsense.
+    @Test(arguments: [(0, 0), (100, 100), (101, nil), (255, nil)] as [(Int, Int?)])
+    func gattLevelsRunFromEmptyToFull(reading: Int, expected: Int?) {
+        let roster = Device.roster(connected: [Device(id: "m", name: "Mouse")], profiler: [], hid: [],
+                                   gatt: [("Mouse", reading)])
+        #expect(roster.first?.level == expected)
+    }
+
+    @Test func gattLevelNeedsANameNobodyElseHas() {
+        let twins = [Device(id: "a", name: "Mouse"), Device(id: "b", name: "Mouse")]
+        #expect(Device.roster(connected: twins, profiler: [], hid: [], gatt: [("Mouse", 40)])
+            .map(\.level) == [nil, nil])
+        let mouse = [Device(id: "a", name: "Mouse")]
+        #expect(Device.roster(connected: mouse, profiler: [], hid: [], gatt: [("Mouse", 40), ("Mouse", nil)])
+            .first?.level == nil)
+        #expect(Device.roster(connected: mouse, profiler: [], hid: [], gatt: [("Mouse", 40), ("Keyboard", 70)])
+            .first?.level == 40)
     }
 
     @Test(arguments: [

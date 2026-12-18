@@ -13,7 +13,7 @@ final class PeripheralMonitor: NSObject {
     private let onChange: ([BluetoothDeviceBattery]) -> Void
     private var central: CBCentralManager?
     private var peripherals: [UUID: CBPeripheral] = [:]
-    private var gattLevels: [String: Int] = [:]
+    private var gattLevels: [UUID: Int] = [:]
     private var profiled: [BluetoothDeviceBattery] = []
     private var connectObserver: IOBluetoothUserNotification?
     private var disconnectObservers: [String: IOBluetoothUserNotification] = [:]
@@ -78,22 +78,37 @@ final class PeripheralMonitor: NSObject {
         guard let central else { return }
         // IOBluetooth blocks the calling thread while macOS asks for access. CoreBluetooth doesn't, so it goes first,
         // and nothing here touches IOBluetooth until it reports that Bluetooth is on and allowed.
-        guard central.state == .poweredOn else { return onChange([]) }
+        guard central.state == .poweredOn else {
+            // Switching Bluetooth off disconnects everyone at once.
+            watchDisconnects(of: [])
+            return onChange([])
+        }
         if connectObserver == nil {
             connectObserver = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected))
         }
         let connected = connectedDevices
         // Without headphones, nobody renews the report. Yesterday's levels are history, not news.
         if !hasAudio(connected) { profiled = [] }
+        watchDisconnects(of: connected)
+        readBatteryServices(central)
+        publish(connected)
+    }
+
+    /// One disconnect observer per connected device. The callback can't safely ask who left, so whoever isn't
+    /// connected anymore loses theirs here.
+    private func watchDisconnects(of connected: [IOBluetoothDevice]) {
+        var gone = disconnectObservers
         for device in connected {
             let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
-            if disconnectObservers[id] == nil {
+            if gone.removeValue(forKey: id) == nil, disconnectObservers[id] == nil {
                 disconnectObservers[id] = device.register(
                     forDisconnectNotification: self, selector: #selector(deviceDisconnected))
             }
         }
-        readBatteryServices(central)
-        publish(connected)
+        for (id, observer) in gone {
+            observer.unregister()
+            disconnectObservers[id] = nil
+        }
     }
 
     private func publish(_ connected: [IOBluetoothDevice]) {
@@ -102,7 +117,7 @@ final class PeripheralMonitor: NSObject {
             profiler: profiled,
             hid: IORegistry.properties(ofClass: "AppleDeviceManagementHIDEventService")
                 .compactMap(BluetoothDeviceBattery.init(hidService:)),
-            gatt: gattLevels
+            gatt: peripherals.compactMap { id, peripheral in peripheral.name.map { ($0, gattLevels[id]) } }
         ))
     }
 
@@ -114,10 +129,14 @@ final class PeripheralMonitor: NSObject {
         }
     }
 
+    /// Runs on IOBluetooth's own queue, so `device` stays untouched. Only the observer's identity crosses over.
     @objc private nonisolated func deviceDisconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        let id = BluetoothDeviceBattery.normalizedID(device.addressString ?? "")
+        let fired = ObjectIdentifier(notification)
         Task { @MainActor in
-            disconnectObservers.removeValue(forKey: id)?.unregister()
+            // A device that still looks connected, or is already back, gets a fresh observer from `update()`.
+            if let id = disconnectObservers.first(where: { ObjectIdentifier($0.value) == fired })?.key {
+                disconnectObservers.removeValue(forKey: id)?.unregister()
+            }
             update()
         }
     }
@@ -167,14 +186,14 @@ extension PeripheralMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: (any Error)?) {
-        guard let name = peripheral.name, let byte = characteristic.value?.first, gattLevels[name] != Int(byte) else { return }
-        gattLevels[name] = Int(byte)
+        guard let byte = characteristic.value?.first, gattLevels[peripheral.identifier] != Int(byte) else { return }
+        gattLevels[peripheral.identifier] = Int(byte)
         update()
     }
 
     private func forget(_ peripheral: CBPeripheral) {
         peripherals[peripheral.identifier] = nil
-        if let name = peripheral.name { gattLevels[name] = nil }
+        gattLevels[peripheral.identifier] = nil
     }
 }
 

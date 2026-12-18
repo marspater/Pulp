@@ -186,6 +186,9 @@ private struct Devices: View {
             } else if model.devices.isEmpty {
                 if CBCentralManager.authorization == .denied {
                     Notice(text: String(localized: "Allow Bluetooth for Pulp in System Settings."))
+                } else if CBCentralManager.authorization == .restricted {
+                    // Managed Macs and Screen Time. The switch is out of reach, so don't point at it.
+                    Notice(text: String(localized: "Bluetooth is restricted on this Mac. Ask whoever manages it."))
                 } else {
                     Notice(text: model.settings.voice.noDevices).plainly(Voice.serious.noDevices)
                 }

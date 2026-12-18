@@ -41,8 +41,9 @@ nonisolated struct BatterySnapshot: Sendable, Equatable {
     var minutesRemaining: Int?
     var metrics = ChargingMetrics()
 
-    /// macOS offers no charge limit below 80%. A Mac that stops far below that isn't careful, it's underfed.
-    var isHeldByLimit: Bool { state == .holding && level >= 75 }
+    /// macOS offers no charge limit below 80%, and only charges again once the level has dropped more than 5 points.
+    /// A Mac that stops far below that isn't careful, it's underfed.
+    var isHeldByLimit: Bool { state == .holding && level >= 74 }
 }
 
 // MARK: - Readings

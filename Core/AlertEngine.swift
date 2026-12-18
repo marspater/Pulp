@@ -45,10 +45,12 @@ nonisolated struct AlertEngine: Sendable {
             firedLow.formUnion(crossed)
         }
 
-        if level <= rules.chargeLimit - Self.margin { firedLimit = false }
+        // Once per plug-in: macOS's own charge limit lets the level sag and refill on the charger all day long.
+        if !snapshot.state.isPluggedIn, level <= rules.chargeLimit - Self.margin { firedLimit = false }
         if snapshot.state.isPluggedIn, (1..<100).contains(rules.chargeLimit), level >= rules.chargeLimit, !firedLimit {
             firedLimit = true
-            if snapshot.state != .full { events.append(.chargeLimit(level)) }
+            // Holding or full, the Mac has already stopped by itself. Nothing to unplug.
+            if snapshot.state == .charging { events.append(.chargeLimit(level)) }
         }
 
         // A full battery may sink to 95% on the charger and still call itself full. It said so once, that's enough.

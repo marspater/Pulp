@@ -10,12 +10,14 @@ struct AppSettingsTests {
         #expect(settings.showsPopUp && settings.sendsNotifications && settings.playsSounds)
         #expect(settings.rules == AlertRules())
         #expect(settings.menuBarStyle == .percentage && settings.popUpPosition == .top)
+        #expect(settings.appIcon == .split)
     }
 
     @Test func everythingSurvivesARestart() throws {
         let defaults = try UserDefaults.empty()
         let before = AppSettings(defaults: defaults)
         before.menuBarStyle = .hidden
+        before.appIcon = .photo
         before.popUpPosition = .bottomRight
         before.showsPopUp = false
         before.sendsNotifications = false
@@ -28,6 +30,7 @@ struct AppSettingsTests {
 
         let after = AppSettings(defaults: defaults)
         #expect(after.menuBarStyle == .hidden)
+        #expect(after.appIcon == .photo)
         #expect(after.popUpPosition == .bottomRight)
         #expect(!after.showsPopUp && !after.sendsNotifications && !after.playsSounds)
         #expect(after.showsDevices && after.isSerious)
@@ -38,12 +41,34 @@ struct AppSettingsTests {
     @Test func nonsenseFallsBackToTheDefault() throws {
         let defaults = try UserDefaults.empty()
         defaults.set("durian", forKey: "menuBarStyle")
+        defaults.set("kumquat", forKey: "appIcon")
         defaults.set("under the desk", forKey: "popUpPosition")
         defaults.set("a lot", forKey: "lowThreshold")
         let settings = AppSettings(defaults: defaults)
         #expect(settings.menuBarStyle == .percentage)
+        #expect(settings.appIcon == .split)
         #expect(settings.popUpPosition == .top)
         #expect(settings.rules.low == AlertRules().low)
+    }
+
+    /// Launch only touches the bundle when it wears the wrong kind of icon.
+    @Test func launchFixesOnlyWhatARebuildUndid() {
+        #expect(!AppIconChoice.split.needsApplying(hasCustomIcon: false))
+        #expect(AppIconChoice.split.needsApplying(hasCustomIcon: true))
+        #expect(AppIconChoice.wheel.needsApplying(hasCustomIcon: false))
+        #expect(!AppIconChoice.photo.needsApplying(hasCustomIcon: true))
+    }
+
+    /// A renamed icon would leave its choice wearing nothing, quietly.
+    @Test func everyAlternateIsInTheAssetCatalog() throws {
+        let alternates = AppIconChoice.allCases.compactMap(\.assetName)
+        #expect(alternates.count == AppIconChoice.allCases.count - 1)
+        for name in alternates + ["AppIcon"] {
+            let folder = DesignRulesTests.root.appending(path: "Pulp/\(name).icon/icon.json")
+            #expect(FileManager.default.fileExists(atPath: folder.path), "\(name)")
+        }
+        let project = try String(contentsOf: DesignRulesTests.root.appending(path: "Pulp.xcodeproj/project.xcproj"), encoding: .utf8)
+        #expect(project.contains("\"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES\": \"\(alternates.joined(separator: " "))\""))
     }
 }
 

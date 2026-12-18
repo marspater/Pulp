@@ -19,6 +19,7 @@ private struct GeneralSettings: View {
     @Bindable var settings: AppSettings
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var iconFailed = false
 
     var body: some View {
         Form {
@@ -30,6 +31,32 @@ private struct GeneralSettings: View {
                         .font(BrandTheme.Typeface.caption)
                         .foregroundStyle(.textError)
                 }
+            }
+            Section {
+                // Only takes the choice once it's on disk, so the picker never shows an icon the app doesn't wear.
+                Picker("App Icon", selection: Binding { settings.appIcon } set: { choice in
+                    iconFailed = !choice.apply()
+                    if !iconFailed { settings.appIcon = choice }
+                }) {
+                    ForEach(AppIconChoice.allCases, id: \.self) { choice in
+                        Label {
+                            Text(choice.title)
+                        } icon: {
+                            choice.image.map {
+                                Image(nsImage: $0).resizable().frame(width: BrandTheme.Size.icon, height: BrandTheme.Size.icon)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                if iconFailed {
+                    Text("Pulp’s folder is read-only, so its icon can’t change. Move Pulp to a folder you can write to, such as Applications, and try again.")
+                        .font(BrandTheme.Typeface.caption)
+                        .foregroundStyle(.textError)
+                }
+            } footer: {
+                Text("Only Split Slice follows the dark and tinted icon styles of macOS. The other two keep one look.")
             }
             Section {
                 Picker("Menu Bar Icon", selection: $settings.menuBarStyle) {

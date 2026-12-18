@@ -45,6 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         #if DEBUG
         if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
+        // A rebuilt or replaced Pulp lost its custom icon. Where it can't get it back, it says so and wears the default.
+        let hasCustomIcon = AppIconChoice.hasCustomIcon
+        if settings.appIcon.needsApplying(hasCustomIcon: hasCustomIcon), !settings.appIcon.apply(), !hasCustomIcon {
+            settings.appIcon = .split
+        }
         model.start()
     }
 
@@ -77,5 +82,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         isDisplayAsleep = true
         popUp.hide()
         statusItem.close(animated: false)
+    }
+}
+
+extension AppIconChoice {
+    /// The look without dark or tinted. A picture can only hold one.
+    var image: NSImage? { Bundle.main.image(forResource: assetName ?? "AppIcon") }
+
+    /// The file `NSWorkspace.setIcon` leaves in the bundle. Yes, its name ends in a carriage return. Classic Mac OS sends its regards.
+    static var hasCustomIcon: Bool { FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appending(path: "Icon\r").path) }
+
+    /// Writes into the app's own folder, so it fails where that is read-only.
+    func apply() -> Bool {
+        #if DEBUG
+        // Previews and the demo play with a pretend Mac. The real bundle stays as it was built.
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" || UserDefaults.standard.string(forKey: "demo") != nil {
+            return true
+        }
+        #endif
+        return NSWorkspace.shared.setIcon(assetName == nil ? nil : image, forFile: Bundle.main.bundlePath, options: [])
     }
 }

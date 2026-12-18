@@ -29,8 +29,33 @@ enum PopUpPosition: String, CaseIterable {
     }
 }
 
+enum AppIconChoice: String, CaseIterable {
+    case split, wheel, photo
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .split: "Split Slice"
+        case .wheel: "Flat Wheel"
+        case .photo: "Photo"
+        }
+    }
+
+    /// The alternate in the asset catalog. The default needs none, macOS shows it anyway.
+    var assetName: String? {
+        switch self {
+        case .split: nil
+        case .wheel: "AppIconWheel"
+        case .photo: "AppIconPhoto"
+        }
+    }
+
+    /// At launch. A rebuild drops the custom icon, and the bundle can't say which one it had, only whether.
+    func needsApplying(hasCustomIcon: Bool) -> Bool { hasCustomIcon != (assetName != nil) }
+}
+
 @Observable
 final class AppSettings {
+    var appIcon: AppIconChoice { didSet { defaults.set(appIcon.rawValue, forKey: "appIcon") } }
     var menuBarStyle: MenuBarStyle { didSet { defaults.set(menuBarStyle.rawValue, forKey: "menuBarStyle") } }
     var popUpPosition: PopUpPosition { didSet { defaults.set(popUpPosition.rawValue, forKey: "popUpPosition") } }
     var showsPopUp: Bool { didSet { defaults.set(showsPopUp, forKey: "showsPopUp") } }
@@ -60,6 +85,7 @@ final class AppSettings {
             defaults.object(forKey: key) == nil ? value : defaults.bool(forKey: key)
         }
         func int(_ key: String, default value: Int) -> Int { defaults.object(forKey: key) as? Int ?? value }
+        appIcon = defaults.string(forKey: "appIcon").flatMap(AppIconChoice.init) ?? .split
         menuBarStyle = defaults.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init) ?? .percentage
         popUpPosition = defaults.string(forKey: "popUpPosition").flatMap(PopUpPosition.init) ?? .top
         showsPopUp = bool("showsPopUp", default: true)

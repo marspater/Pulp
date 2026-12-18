@@ -23,7 +23,7 @@ nonisolated enum BrandTheme {
     enum Size {
         static let panel = CGSize(width: 320, height: 700)
         static let popUp = CGSize(width: 352, height: 88)
-        static let settings = CGSize(width: 460, height: 400)
+        static let settings = CGSize(width: 460, height: 500)
         static let row: CGFloat = 40
         static let compactRow: CGFloat = 32
         static let icon: CGFloat = 24

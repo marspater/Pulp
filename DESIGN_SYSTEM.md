@@ -77,6 +77,14 @@ One window, one piece of glass. From back to front: `glassEffect` → `.backing`
 - It moves once per change, under a second, then nothing runs: plugging in pours from empty and pops the bolt in, yellow washes in with a small dip, red blinks twice, anything else glides. The width never changes during a move. Unplugging narrows it once, after the bolt has shrunk away. An interrupted move carries on from what is on screen.
 - No movement at launch, while the icon is hidden or with Reduce Motion.
 
+## App icon
+
+Three icons ship in the asset catalog, and General in Settings picks one. Split Slice (`AppIcon`) is the default, the one Finder and Spotlight show after a fresh install. Flat Wheel (`AppIconWheel`) and Photo (`AppIconPhoto`) are alternates.
+
+- macOS has no API for alternate app icons, so an alternate is written onto the app's own folder with `NSWorkspace.setIcon`. That's a picture: it keeps one look and doesn't follow the dark, clear or tinted icon styles. Only the default does. The footer under the picker says so.
+- It needs a writable app folder. Where there is none, the picker stays on what the app wears and says what to do.
+- A rebuild or an update brings back the default. At launch Pulp puts the chosen one back, but only when it's missing.
+
 ## Components
 
 | Component | Use it for |

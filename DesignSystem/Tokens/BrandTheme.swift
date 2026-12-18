@@ -16,6 +16,8 @@ nonisolated enum BrandTheme {
         static let shell: CGFloat = 28
         /// Shares its centre with the corner of the shell, because rows sit `Space.xs` inside it.
         static let row = shell - Space.xs
+        /// The battery in the menu bar.
+        static let glyph: CGFloat = 4.2
     }
 
     enum Size {
@@ -30,6 +32,17 @@ nonisolated enum BrandTheme {
         static let heroRing: CGFloat = 120
         static let popUpRing: CGFloat = 64
         static let rowRing: CGFloat = 20
+
+        /// The battery in the menu bar. Whole points, so every edge lands on a pixel at 1x as well as at 2x.
+        enum Glyph {
+            /// At its narrowest. As even as the 22 pt menu bar, so it can sit in the middle on whole pixels.
+            static let body = CGSize(width: 25, height: 12)
+            static let nub = CGSize(width: 2, height: 4)
+            /// Left of the body, and between body and nub.
+            static let gap: CGFloat = 1
+            /// Above and below the body.
+            static let margin: CGFloat = 2
+        }
 
         /// Height of a list that starts to scroll after `limit` rows. Half of the next row shows that there is more.
         static func list(rows: Int, limit: Int = 6) -> CGFloat {

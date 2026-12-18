@@ -23,7 +23,7 @@ The idea: the battery level is the light behind a slice of fruit. Charged cells 
 | `Number` | `hero` 52, `level` 22, `value` 16, `row` 13 | Numbers on their own, in Monaspace Neon: `Text(level.percent, number: .hero)` |
 | `BrandTheme.Typeface` | `headline`, `label`, `detail`, `caption`, `symbol`, `wordmark` | Words and units, in SF Pro. `wordmark` is SF Rounded and only for "Pulp" in About |
 | `ColorToken` | `.textSecondary`, `.textError`, `.backing`, `.hoverFill`, `.rowSelection` | Each resolves for light, dark, Increase Contrast and Reduce Transparency. Primary text is `.primary` |
-| `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode, low or too hot |
+| `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode (in the menu bar: nearly low), low or too hot |
 | `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `sweep`, `ripple`, `touch` | Each becomes a short fade with Reduce Motion |
 
 Need a value that isn't here? Add it to the token file, not to the screen.
@@ -57,6 +57,25 @@ One window, one piece of glass. From back to front: `glassEffect` → `.backing`
 - Nothing loops. Nothing moves without an event.
 - Up to `Size.icon` the fruit is flat (`CitrusSegments`), because cells would only be noise.
 - The layers of the app icon are rendered from the same shader. They are pictures and don't follow when the fruit changes.
+
+## Menu bar
+
+`MenuBarGlyph` draws the battery next to the clock, as vectors. `MenuBarGlyph.flavor(level:isPluggedIn:lowThreshold:)` is the one place that picks its colour:
+
+| State | When | Looks |
+|---|---|---|
+| Green (`lime`) | Plugged in, at any level. Beats the other two | Bolt next to the number |
+| Red (`grapefruit`) | On battery, at or below the low rule of `Flavor(deviceLevel:lowThreshold:)`: 20 by default, never below 10 | Blinks twice on the way in |
+| Yellow (`lemon`) | On battery, the ten points above red: 21 to 30 by default | Number only, like plain, so the number carries it |
+| Plain | Everything else. Low Power Mode doesn't change it | The system's template, tinted by the menu bar |
+
+- Light menu bars get the `rind`, dark ones the `flesh`. The drawing runs again for each appearance.
+- Plain punches the number out. Coloured states draw it solid instead: black or white over the fill, whichever has more contrast, and the menu bar's text colour over the empty part. A hole would show the menu bar through yellow.
+- Colour is never the only sign: the number and the bolt stay.
+- On the pixel grid at 1x and 2x: the body is 12 pt high in a 16 pt image, so it sits in the middle of the 22 pt menu bar on whole pixels, and its edges are whole points. At rest the juice ends on a device pixel (1 to 99 always shows some of both), the number's baseline and the bolt land on one too. `MenuBarGlyphTests` renders it to check.
+- Next to plain, frames take on the template's look, a see-through empty part and a punched number, so the swap to the template at either end of a move is invisible.
+- It moves once per change, under a second, then nothing runs: plugging in pours from empty and pops the bolt in, yellow washes in with a small dip, red blinks twice, anything else glides. The width never changes during a move. Unplugging narrows it once, after the bolt has shrunk away. An interrupted move carries on from what is on screen.
+- No movement at launch, while the icon is hidden or with Reduce Motion.
 
 ## Components
 

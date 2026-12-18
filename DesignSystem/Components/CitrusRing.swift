@@ -32,7 +32,6 @@ nonisolated struct CitrusSegments: Shape {
 
 /// The battery level as a slice of fruit with light behind it.
 struct CitrusRing: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var level: Int?
     var sweep: Sweep
     var diameter: CGFloat
@@ -58,7 +57,7 @@ struct CitrusRing: View {
                 }
             }
             // With a new identity, the old slice fades into the new one instead of moving.
-            .id(reduceMotion ? [level, sweep.count] : [])
+            .id(MotionTokens.isReduced ? [level, sweep.count] : [])
             .transition(.opacity)
         }
         .frame(width: diameter, height: diameter)
@@ -100,7 +99,8 @@ private struct Slice: View, Animatable {
     }
 
     var body: some View {
-        Rectangle().fill(Citrus.slice(
+        let sweep = sweep.at(position)
+        return Rectangle().fill(Citrus.slice(
             level: level, front: sweep.front(at: position), sweep: sweep, isDark: colorScheme == .dark, scale: displayScale))
     }
 }

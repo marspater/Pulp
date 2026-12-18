@@ -1,4 +1,5 @@
 {
+  "color-space-for-untagged-svg-colors": "display-p3",
   "fill": {
     "linear-gradient": [
       "display-p3:1.00000,0.89000,0.56000,1.00000",
@@ -11,7 +12,40 @@
         {
           "image-name": "bolt.svg",
           "name": "bolt",
-          "glass": true
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "display-p3:1.00000,0.97000,0.90000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:1.00000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "bolt-keel.svg",
+          "name": "bolt-keel",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "display-p3:1.00000,0.56000,0.10000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.10000,1.00000"
+              }
+            }
+          ]
         }
       ],
       "shadow": {

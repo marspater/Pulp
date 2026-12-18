@@ -49,7 +49,7 @@ nonisolated extension ShapeStyle where Self == ColorToken {
 
 /// The fruit the battery is currently made of. The only brand colours, and each one means something.
 nonisolated enum Flavor: CaseIterable {
-    /// On battery, plugged in or full, Low Power Mode, low or too hot.
+    /// On battery, plugged in or full, Low Power Mode, low or too hot. In the menu bar, lemon means nearly low.
     /// The last one was called strawberry until somebody looked at it.
     case tangerine, lime, lemon, grapefruit
 

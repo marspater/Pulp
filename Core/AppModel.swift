@@ -32,8 +32,9 @@ final class AppModel {
     var selectedDevice: BluetoothDeviceBattery? { devices.first { $0.id == selectedDeviceID } }
 
     var flavor: Flavor {
-        if let level = selectedDevice?.level {
-            return Flavor(deviceLevel: level, lowThreshold: settings.rules.deviceLow)
+        if let device = selectedDevice {
+            // A device that keeps its level to itself gets the colour of not knowing, not the Mac's.
+            return device.level.map { Flavor(deviceLevel: $0, lowThreshold: settings.rules.deviceLow) } ?? .tangerine
         }
         return snapshot?.state.isPluggedIn == true ? .lime : batteryFlavor
     }

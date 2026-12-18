@@ -63,8 +63,8 @@ struct AppModelTests {
         model.apply([mouse(12)])
         model.selectedDeviceID = "mouse"
         #expect(model.flavor == .grapefruit)
-        // A device that keeps its level to itself has no colour to offer.
+        // A device that keeps its level to itself has no colour to offer, and doesn't borrow the charging Mac's.
         model.apply([mouse(nil)])
-        #expect(model.flavor == .lime)
+        #expect(model.flavor == .tangerine)
     }
 }

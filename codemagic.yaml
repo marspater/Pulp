@@ -1,0 +1,33 @@
+# The Mac half of CI, because GitHub's Macs keep not showing up. GitHub still runs SonarQube on Linux.
+workflows:
+  build-and-test:
+    name: Build and test
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      # A Mac with macOS 27.3, so the tests run without lowering the deployment target.
+      xcode: 27.3
+    triggering:
+      events:
+        - push
+        - pull_request
+      # Pushes to citrus, and pull requests into it.
+      branch_patterns:
+        - pattern: citrus
+          include: true
+          source: false
+      # A newer push makes the older build pointless, and the free minutes are counted.
+      cancel_previous_builds: true
+    scripts:
+      - name: Get the Metal toolchain
+        script: xcodebuild -downloadComponent MetalToolchain
+      # Signed ad hoc, like on any Mac without a team, so no certificates are needed.
+      - name: Build without a single warning
+        script: >-
+          xcodebuild build -project Pulp.xcodeproj -scheme Pulp -configuration Release
+          -destination generic/platform=macOS -derivedDataPath build
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+      - name: Test
+        script: >-
+          xcodebuild test -project Pulp.xcodeproj -scheme Pulp -destination platform=macOS,arch=arm64
+          -derivedDataPath build

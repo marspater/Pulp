@@ -30,12 +30,11 @@ private struct Squash {
 }
 
 private struct ReactionModifier: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let reaction: Reaction?
     let trigger: Int
 
     func body(content: Content) -> some View {
-        let reaction = reduceMotion ? nil : reaction
+        let reaction = MotionTokens.isReduced ? nil : reaction
         let squash = reaction?.squash ?? 0
         let twist = reaction?.twist ?? 0
         let shake = reaction?.shake ?? 0

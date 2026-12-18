@@ -17,6 +17,7 @@ nonisolated struct BluetoothDeviceBattery: Sendable, Equatable, Identifiable {
 
 nonisolated extension BluetoothDeviceBattery {
     /// Some firmware reports 0 for "don't know". A device that can say so is not at 0%.
+    /// GATT has no such firmware excuse, see `roster`.
     static func validLevel(_ value: Int?) -> Int? { value.flatMap { (1...100).contains($0) ? $0 : nil } }
 
     /// Magic Keyboard, Mouse and Trackpad, from `AppleDeviceManagementHIDEventService`.
@@ -53,10 +54,22 @@ nonisolated extension BluetoothDeviceBattery {
 
     /// Combines all sources into one list of connected devices.
     /// `connected` decides who is on the list, so a device disappears as soon as it disconnects.
-    /// `gatt` is keyed by name because CoreBluetooth hides hardware addresses.
-    static func roster(connected: [Self], profiler: [Self], hid: [Self], gatt: [String: Int]) -> [Self] {
+    /// `gatt` lists every Low Energy peripheral, read or not. CoreBluetooth hides hardware addresses, so the name is
+    /// all that links one to a device, and only a name nobody else wears counts: no battery beats a stranger's.
+    static func roster(
+        connected: [Self], profiler: [Self], hid: [Self], gatt: [(name: String, level: Int?)]
+    ) -> [Self] {
         let registry = Dictionary(hid.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let profiled = Dictionary(profiler.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let namesakes = Dictionary(grouping: connected.map(\.name)) { $0 }
+        let peripherals = Dictionary(grouping: gatt, by: \.name)
+        func gattLevel(_ name: String) -> Int? {
+            guard namesakes[name]?.count == 1, let found = peripherals[name], found.count == 1,
+                  let level = found[0].level
+            else { return nil }
+            // Battery Level (0x2A19) is 0...100, and here 0 really means empty.
+            return (0...100).contains(level) ? level : nil
+        }
         var result = connected.map { device in
             var device = device
             if let levels = profiled[device.id] {
@@ -65,7 +78,7 @@ nonisolated extension BluetoothDeviceBattery {
             }
             // What a device says itself is newer than the report. Earbuds only talk to the report.
             if device.left == nil, device.right == nil {
-                device.main = registry[device.id]?.main ?? validLevel(gatt[device.name]) ?? device.main
+                device.main = registry[device.id]?.main ?? gattLevel(device.name) ?? device.main
             }
             if device.kind == .other { device.kind = registry[device.id]?.kind ?? Kind(name: device.name) }
             return device

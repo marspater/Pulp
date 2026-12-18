@@ -8,11 +8,22 @@ struct SystemProfilerTests {
         #expect(ContinuousClock.now - start < .seconds(10))
     }
 
-    /// `system_profiler` starts helpers that write into the same pipe, like this `sleep`. They have to go, too.
-    @Test func stuckReportIsGivenUpEntirely() async {
+    /// A helper that holds the same pipe, like this `sleep`, has to go, too. It tells us who it is through a file,
+    /// since the report itself never arrives.
+    @Test func stuckReportIsGivenUpEntirely() async throws {
+        let pidFile = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: pidFile) }
         let start = ContinuousClock.now
-        #expect(await SystemProfiler.output(of: "/bin/sh", ["-c", "echo half; sleep 20; true"], within: .milliseconds(200)) == nil)
+        let script = #"echo half; sleep 20 & echo $! > "$0"; wait"#
+        #expect(await SystemProfiler.output(of: "/bin/sh", ["-c", script, pidFile.path], within: .seconds(1)) == nil)
         #expect(ContinuousClock.now - start < .seconds(10))
+
+        let written = try String(contentsOf: pidFile, encoding: .utf8)
+        let helper = try #require(pid_t(written.trimmingCharacters(in: .whitespacesAndNewlines)))
+        // Its new parent, launchd, needs a moment to bury it.
+        let deadline = ContinuousClock.now + .seconds(5)
+        while kill(helper, 0) == 0, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(kill(helper, 0) != 0)
     }
 
     @Test func missingToolIsNoReport() async {

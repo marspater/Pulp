@@ -25,6 +25,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     /// When a panel opened from code last closed.
     private var closedFromCode: ContinuousClock.Instant?
     private var glyphTask: Task<Void, Never>?
+    private let glyphPlayer = MenuBarGlyph.Player()
 
     var isOpen: Bool { presence.isShown }
 
@@ -134,8 +135,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
 
     private func show(_ glyph: MenuBarGlyph?, style: MenuBarStyle) {
         item.isVisible = style != .hidden
-        item.button?.image = glyph?.image()
-            ?? NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil)
+        if let button = item.button { glyphPlayer.show(glyph, on: button, animated: item.isVisible) }
         item.button?.setAccessibilityValue(glyph?.level.percent)
     }
 
@@ -150,6 +150,6 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
         return MenuBarGlyph(
             level: snapshot.level, text: text, isPluggedIn: snapshot.state.isPluggedIn,
-            isLow: Flavor(snapshot: snapshot, lowThreshold: model.settings.rules.low, isLowPowerMode: false) == .grapefruit)
+            lowThreshold: model.settings.rules.low)
     }
 }

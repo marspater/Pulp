@@ -41,7 +41,8 @@ nonisolated struct Voice: Equatable {
             switch snapshot.state {
             case .full: return AttributedString(localized: "Your battery is fully charged.")
             case .holding where !snapshot.isHeldByLimit: return AttributedString(localized: "The charger may be too weak.")
-            case .holding: return AttributedString(localized: "Holding at \(snapshot.level.percent) to protect the battery.")
+            // No number: on hold, the level may still be sinking towards the limit. The big one next to it keeps count.
+            case .holding: return AttributedString(localized: "Charging is on hold to protect the battery.")
             case .charging:
                 guard let time = snapshot.timeWhenFull else { return AttributedString(localized: "Calculating…") }
                 return AttributedString(localized: "Fully charged at **\(time)**.")
@@ -52,7 +53,7 @@ nonisolated struct Voice: Equatable {
         }
         return switch snapshot.state {
         case .full: "Nothing left to squeeze in."
-        case .holding: groovy("Parked at \(snapshot.level.percent). " + (snapshot.isHeldByLimit ? "It’s self-care." : "Weak wall tap?"))
+        case .holding: snapshot.isHeldByLimit ? "Parked. It’s self-care." : "Parked. Weak wall tap?"
         case .charging: snapshot.timeWhenFull.map { groovy("Full pulp by **\($0)**") } ?? "Checking the vibes…"
         case .discharging:
             snapshot.timeLeft(.narrow).map { groovy("**\($0)** " + (isLow ? "till lights out" : "of juice left")) }

@@ -81,12 +81,12 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     }
 
     private func present() {
-        guard let frame = frame() else { return }
+        guard let (frame, beak) = frame() else { return }
         onOpen()
         let presence = Presence()
         self.presence = presence
         panel.setFrame(frame, display: false)
-        panel.present(PanelView(model: model, presence: presence) { [weak self] action in
+        panel.present(PanelView(model: model, presence: presence, beak: beak) { [weak self] action in
             self?.close()
             switch action {
             case .settings: self?.openSettings()
@@ -114,13 +114,16 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
     }
 
-    /// Centred under the icon, on whichever display it was clicked. Nil without any display.
-    private func frame() -> NSRect? {
+    /// Centred under the icon, on whichever display it was clicked, and where on the glass the beak points up at it.
+    /// Nil without any display.
+    private func frame() -> (NSRect, beak: CGFloat?)? {
         guard let screen = item.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
         var frame = NSRect(origin: .zero, size: panel.frame.size)
         var anchor = NSRect(x: screen.visibleFrame.maxX, y: screen.visibleFrame.maxY, width: 0, height: 0)
+        var hasIcon = false
         if item.isVisible, let button = item.button, let window = button.window {
             anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+            hasIcon = true
         }
         frame.origin = NSPoint(
             x: anchor.midX - frame.width / 2,
@@ -128,7 +131,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         // Only sideways. The window is taller than its content, so its lower edge may leave the screen.
         let sideways = frame.clamped(to: screen.visibleFrame.insetBy(dx: BrandTheme.Space.xs - BrandTheme.Space.xl, dy: 0))
         frame.origin.x = sideways.minX
-        return frame
+        // The glass starts `Space.xl` inside the window.
+        let beak = hasIcon ? Shell.beak(at: anchor.midX - frame.minX - BrandTheme.Space.xl, in: BrandTheme.Size.panel.width) : nil
+        // The beak grows up into the gap under the menu bar, so the glass below it stays where it was.
+        if beak != nil { frame.origin.y += BrandTheme.Size.beak.height }
+        return (frame, beak)
     }
 
     // MARK: Icon

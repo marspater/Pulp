@@ -26,7 +26,7 @@ struct DesignSystemGallery: View {
                 .font(BrandTheme.Typeface.label)
                 .buttonStyle(.footer)
             }
-            .glassShell(juice: Flavor.tangerine.rind)
+            .glassShell(juice: Flavor.tangerine.rind, beak: BrandTheme.Size.panel.width / 2)
             .frame(width: BrandTheme.Size.panel.width)
             ForEach([0.15, 0.35, 1], id: \.self) { PopUpStage(progress: $0) }
         }

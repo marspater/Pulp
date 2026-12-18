@@ -12,7 +12,7 @@ struct PopUpView: View {
                     Button(action: onClick) { content(sweep) }
                         .buttonStyle(PopUpButtonStyle(isExpanded: state.isExpanded, sweep: sweep))
                 }
-                .transition(.juicy)
+                .transition(.juicy())
             }
         }
         .sensoryFeedback(.levelChange, trigger: state.count)

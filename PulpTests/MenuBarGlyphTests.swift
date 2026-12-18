@@ -61,13 +61,14 @@ struct MenuBarGlyphTests {
         let width: Int, height: Int
         private var rgba: [UInt8]
 
-        init(_ image: NSImage, scale: Int, appearance: NSAppearance.Name = .darkAqua, tint: NSColor? = nil) {
+        init(_ image: NSImage, scale: Int, appearance: NSAppearance.Name = .darkAqua, tint: NSColor? = nil) throws {
             width = Int(image.size.width) * scale
             height = 22 * scale
             rgba = [UInt8](repeating: 0, count: width * height * 4)
-            let context = CGContext(data: &rgba, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-                                    space: CGColorSpace(name: CGColorSpace.displayP3)!,
-                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            let space = try #require(CGColorSpace(name: CGColorSpace.displayP3))
+            let bitmap = CGContext(data: &rgba, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                   space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            let context = try #require(bitmap)
             context.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
@@ -92,7 +93,7 @@ struct MenuBarGlyphTests {
     func edgesSitOnPixelsAndCornersMatch(scale: Int) throws {
         // The empty part in colour is a single opaque layer, so its alpha is the shape's coverage.
         let glyph = MenuBarGlyph(level: 59, text: "59", isPluggedIn: false, lowThreshold: 20)
-        let px = Pixels(glyph.image(.init(fill: 0, paint: .init(.lime), bolt: 0)), scale: scale)
+        let px = try Pixels(glyph.image(.init(fill: 0, paint: .init(.lime), bolt: 0)), scale: scale)
         let middle = px.height / 2
         let left = try #require((0..<px.width).first { px($0, middle) > 0 })
         let right = try #require((left..<px.width).first { px($0, middle) == 0 }) - 1
@@ -109,12 +110,12 @@ struct MenuBarGlyphTests {
     }
 
     @Test(arguments: [1, 2])
-    func restingJuiceEndsOnAPixel(scale: Int) {
+    func restingJuiceEndsOnAPixel(scale: Int) throws {
         for level in [0, 100] + Self.levels {
             // Plain whatever the level, so alpha alone tells juice from empty.
             var glyph = MenuBarGlyph(level: level, text: nil, isPluggedIn: false, lowThreshold: 20)
             glyph.flavor = nil
-            let px = Pixels(glyph.image(), scale: scale)
+            let px = try Pixels(glyph.image(), scale: scale)
             let row = (0..<px.width).map { px($0, px.height / 2) }
             let left = row.firstIndex { $0 > 0 } ?? 0, right = row[left...].firstIndex(of: 0).map { $0 - 1 } ?? 0
             let empty = 89   // the template's 35%
@@ -133,8 +134,8 @@ struct MenuBarGlyphTests {
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             var tint = NSColor.black
             NSAppearance(named: appearance)?.performAsCurrentDrawingAppearance { tint = MenuBarGlyph.Paint.plain.resolved() }
-            let rest = Pixels(plain.image(), scale: scale, appearance: appearance, tint: tint)
-            let frame = Pixels(plain.image(last), scale: scale, appearance: appearance)
+            let rest = try Pixels(plain.image(), scale: scale, appearance: appearance, tint: tint)
+            let frame = try Pixels(plain.image(last), scale: scale, appearance: appearance)
             let difference = (0..<rest.height).flatMap { y in (0..<rest.width).flatMap { x in
                 (0..<4).map { abs(rest(x, y, channel: $0) - frame(x, y, channel: $0)) }
             } }.max()

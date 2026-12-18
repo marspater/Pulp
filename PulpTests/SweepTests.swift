@@ -19,9 +19,11 @@ struct SweepTests {
 
     /// A new flavour arriving mid-wave changes nothing on screen yet. The running wave finishes first.
     @Test func interruptedSweepRunsOn() {
-        func drawn(_ sweep: Sweep, at position: Double) -> (Flavor, Flavor, Double, Bool) {
+        // What the screen shows at one position, with names, so that nobody has to remember what .2 was.
+        struct Drawn: Equatable { let old: Flavor, new: Flavor, front: Double, spreads: Bool }
+        func drawn(_ sweep: Sweep, at position: Double) -> Drawn {
             let wave = sweep.at(position)
-            return (wave.old, wave.new, wave.front(at: position), wave.spreads)
+            return Drawn(old: wave.old, new: wave.new, front: wave.front(at: position), spreads: wave.spreads)
         }
         var sweep = Sweep(.tangerine, reach: 11)
         sweep.start(towards: .lime)
@@ -30,17 +32,17 @@ struct SweepTests {
         sweep.start(towards: .grapefruit)
         sweep.finish()
         #expect(drawn(sweep, at: 0.5) == before)
-        #expect(before.0 == .tangerine && before.1 == .lime && before.3)
+        #expect(before.old == .tangerine && before.new == .lime && before.spreads)
 
         let again = drawn(sweep, at: 1.4)
         sweep.start(towards: .tangerine)
         sweep.finish()
         #expect(drawn(sweep, at: 1.4) == again)
         #expect(drawn(sweep, at: 0.5) == before)
-        #expect(again.0 == .lime && again.1 == .grapefruit)
+        #expect(again.old == .lime && again.new == .grapefruit)
 
         let end = drawn(sweep, at: sweep.position)
-        #expect(end.0 == .grapefruit && end.1 == .tangerine && end.2 < 0)
+        #expect(end.old == .grapefruit && end.new == .tangerine && end.front < 0)
     }
 
     @Test func historyHasEdges() {

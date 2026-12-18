@@ -45,7 +45,8 @@ nonisolated enum SystemProfiler {
     }
 
     /// Everything or nothing: half a report would look like a device without a battery.
-    static func output(of tool: String, _ arguments: [String], within limit: Duration) async -> Data? {
+    /// Off whatever actor asked, which is usually the main one: launching a process is no job for the menu bar.
+    @concurrent static func output(of tool: String, _ arguments: [String], within limit: Duration) async -> Data? {
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(filePath: tool)

@@ -22,7 +22,6 @@ struct PopUpButtonStyle: ButtonStyle {
 }
 
 private struct Ripple: View, Animatable {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var position: Double
     let sweep: Sweep
 
@@ -32,7 +31,8 @@ private struct Ripple: View, Animatable {
     }
 
     var body: some View {
-        Rectangle().fill(Citrus.ripple(
-            sweep, at: position, radius: BrandTheme.Size.popUpRing / 2, spreads: sweep.spreads && !reduceMotion))
+        let sweep = sweep.at(position)
+        return Rectangle().fill(Citrus.ripple(
+            sweep, at: position, radius: BrandTheme.Size.popUpRing / 2, spreads: sweep.spreads && !MotionTokens.isReduced))
     }
 }

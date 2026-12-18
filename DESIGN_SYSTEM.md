@@ -42,6 +42,7 @@ One window, one piece of glass. From back to front: `glassEffect` → `.backing`
 
 - The panel is one shell. Its sections are separated by `SectionDivider`, not by more glass, and its rows are plain fills. Never put glass on glass.
 - The juice belongs to the fruit. In the panel it fades out below it.
+- The panel's outline is `Shell`: the rounded rectangle plus a beak (`Size.beak`) that points up at the menu bar icon from the gap under the menu bar. One outline, so glass, juice and highlight run over it. No icon, or an icon too close to a corner, means no beak. The panel grows out of the beak when it opens.
 - **Apps can't read the Liquid Glass slider** in System Settings. `.backing` exists because, at the clearest setting, white text over a white window drops to 2:1 without it. Don't lower it to get "more glass"; `ContrastTests` will fail.
 - Don't use `Glass.tint`. It disappears when the window isn't key, and the pop-up never is.
 - Increase Contrast and Reduce Transparency are separate from the slider. Read them through `\.accommodations`, so the gallery can force them.
@@ -79,17 +80,18 @@ One window, one piece of glass. From back to front: `glassEffect` → `.backing`
 
 ## App icon
 
-Three icons ship in the asset catalog, and General in Settings picks one. Split Slice (`AppIcon`) is the default, the one Finder and Spotlight show after a fresh install. Flat Wheel (`AppIconWheel`) and Photo (`AppIconPhoto`) are alternates.
+Three icons ship in the asset catalog, and General in Settings picks one. Split Slice (`AppIcon`) is the default, the one Finder and Spotlight show after a fresh install. Flat Wheel (`AppIconWheel`) and Fresh Orange (`AppIconPhoto`) are alternates.
 
-- macOS has no API for alternate app icons, so an alternate is written onto the app's own folder with `NSWorkspace.setIcon`. That's a picture: it keeps one look and doesn't follow the dark, clear or tinted icon styles. Only the default does. The footer under the picker says so.
-- It needs a writable app folder. Where there is none, the picker stays on what the app wears and says what to do.
-- A rebuild or an update brings back the default. At launch Pulp puts the chosen one back, but only when it's missing.
+- macOS has no API for alternate app icons. Pulp writes the chosen name into `CFBundleIconName` in its own Info.plist, signs itself again ad hoc (`codesign --preserve-metadata`, which keeps the hardened runtime) and touches the bundle. So all three follow the dark, clear and tinted icon styles. If signing fails, the old plist goes back.
+- Signing again changes the app's identity for macOS, so after a switch it may ask for Bluetooth access again.
+- It needs a writable app folder. Where there is none, the selection stays on what the app wears and says what to do.
+- A rebuild or an update brings back the default. At launch Pulp puts the chosen one back, but only when the plist names another.
 
 ## Components
 
 | Component | Use it for |
 |---|---|
-| `.glassShell(juice:)` | The whole panel |
+| `.glassShell(juice:beak:)` | The whole panel, its beak at an x on the top edge |
 | `SectionDivider` | Between the sections of the shell |
 | `.buttonStyle(.row)`, `.compactRow` | Everything clickable inside the shell |
 | `.buttonStyle(.footer)` | Actions side by side at the end of the shell |

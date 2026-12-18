@@ -36,21 +36,35 @@ enum AppIconChoice: String, CaseIterable {
         switch self {
         case .split: "Split Slice"
         case .wheel: "Flat Wheel"
-        case .photo: "Photo"
+        case .photo: "Fresh Orange"
         }
     }
 
-    /// The alternate in the asset catalog. The default needs none, macOS shows it anyway.
-    var assetName: String? {
+    /// The icon in the asset catalog, and what `CFBundleIconName` says while the app wears it.
+    var assetName: String {
         switch self {
-        case .split: nil
+        case .split: "AppIcon"
         case .wheel: "AppIconWheel"
         case .photo: "AppIconPhoto"
         }
     }
 
-    /// At launch. A rebuild drops the custom icon, and the bundle can't say which one it had, only whether.
-    func needsApplying(hasCustomIcon: Bool) -> Bool { hasCustomIcon != (assetName != nil) }
+    /// At launch. A rebuild or an update writes `AppIcon` back into the bundle.
+    func needsApplying(bundleIconName: String?) -> Bool { bundleIconName != assetName }
+}
+
+/// Why the icon stayed as it was. Or, in the last case, why it didn't quite.
+enum AppIconFailure {
+    case readOnly, unchanged, damaged
+
+    var message: LocalizedStringResource {
+        switch self {
+        case .readOnly:
+            "Pulp’s folder is read-only, so its icon can’t change. Move Pulp to a folder you can write to, such as Applications, and try again."
+        case .unchanged: "The icon couldn’t change, and nothing else did either. Try again."
+        case .damaged: "Pulp’s signature is damaged, so macOS may refuse to open it next time. Install Pulp again."
+        }
+    }
 }
 
 @Observable

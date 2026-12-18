@@ -51,19 +51,20 @@ struct AppSettingsTests {
         #expect(settings.rules.low == AlertRules().low)
     }
 
-    /// Launch only touches the bundle when it wears the wrong kind of icon.
+    /// Launch only re-signs the bundle when it names another icon than the chosen one.
     @Test func launchFixesOnlyWhatARebuildUndid() {
-        #expect(!AppIconChoice.split.needsApplying(hasCustomIcon: false))
-        #expect(AppIconChoice.split.needsApplying(hasCustomIcon: true))
-        #expect(AppIconChoice.wheel.needsApplying(hasCustomIcon: false))
-        #expect(!AppIconChoice.photo.needsApplying(hasCustomIcon: true))
+        #expect(!AppIconChoice.split.needsApplying(bundleIconName: "AppIcon"))
+        #expect(AppIconChoice.split.needsApplying(bundleIconName: "AppIconWheel"))
+        #expect(AppIconChoice.wheel.needsApplying(bundleIconName: "AppIcon"))
+        #expect(!AppIconChoice.photo.needsApplying(bundleIconName: "AppIconPhoto"))
+        #expect(AppIconChoice.split.needsApplying(bundleIconName: nil))
     }
 
     /// A renamed icon would leave its choice wearing nothing, quietly.
     @Test func everyAlternateIsInTheAssetCatalog() throws {
-        let alternates = AppIconChoice.allCases.compactMap(\.assetName)
-        #expect(alternates.count == AppIconChoice.allCases.count - 1)
-        for name in alternates + ["AppIcon"] {
+        #expect(AppIconChoice.split.assetName == "AppIcon")
+        let alternates = AppIconChoice.allCases.dropFirst().map(\.assetName)
+        for name in AppIconChoice.allCases.map(\.assetName) {
             let folder = DesignRulesTests.root.appending(path: "Pulp/\(name).icon/icon.json")
             #expect(FileManager.default.fileExists(atPath: folder.path), "\(name)")
         }

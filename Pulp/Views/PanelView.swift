@@ -7,7 +7,7 @@ struct PanelView: View {
     let model: AppModel
     let presence: Presence
     /// The x of the menu bar icon over the glass. Nil without an icon to point at.
-    var beak: CGFloat? = nil
+    var beak: CGFloat?
     let perform: (PanelAction) -> Void
 
     var body: some View {

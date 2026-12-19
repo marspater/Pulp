@@ -2488,12 +2488,82 @@
         }
       }
     },
-    "That didn’t work. Check Login Items in System Settings. (%@)" : {
+    "Charged to %@" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося. Перевірте розділ «Автозапуск» у Системних параметрах. (%@)"
+            "value" : "Заряджено до %@"
+          }
+        }
+      }
+    },
+    "Plugged In" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під’єднано до живлення"
+          }
+        }
+      }
+    },
+    "Allow Pulp in System Settings → General → Login Items." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте Pulp у Системних параметрах → Загальні → Автозапуск."
+          }
+        }
+      }
+    },
+    "That didn’t work. Remove Pulp in System Settings → General → Login Items, then try again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося. Приберіть Pulp у Системних параметрах → Загальні → Автозапуск і спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "Open Login Items" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити «Автозапуск»"
+          }
+        }
+      }
+    },
+    "Allow notifications for Pulp in System Settings." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надайте Pulp дозвіл на сповіщення в Системних параметрах."
+          }
+        }
+      }
+    },
+    "Allow notification banners for Pulp in System Settings." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте Pulp показувати банери сповіщень у Системних параметрах."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити"
           }
         }
       }

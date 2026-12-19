@@ -63,7 +63,7 @@
         "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription": "Pulp shows the battery level of your connected Bluetooth devices.",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "© 2026 marspater, © 2023 Joe Barbour. GPL-3.0.",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/../Frameworks",
-        "OTHER_CODE_SIGN_FLAGS[config=Release]": "--options=runtime",
+        "OTHER_CODE_SIGN_FLAGS[config=Release]": "--options=runtime -r=\"designated => identifier $(PRODUCT_BUNDLE_IDENTIFIER)\"",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.marspater.pulp",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "YES",

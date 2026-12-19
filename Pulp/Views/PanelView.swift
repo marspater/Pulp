@@ -22,6 +22,10 @@ struct PanelView: View {
                 }
                 .glassShell(juice: model.flavor.rind, beak: beak)
                 .animation(MotionTokens.morph, value: model.flavor)
+                // The same again out here, or the footer and the glass jump ahead while the rows are still on their way.
+                .animation(MotionTokens.morph, value: model.selectedDeviceID)
+                .animation(MotionTokens.morph, value: model.devices)
+                .animation(MotionTokens.morph, value: model.settings.showsDevices)
                 .transition(.juicy(from: UnitPoint(x: (beak ?? BrandTheme.Size.panel.width / 2) / BrandTheme.Size.panel.width, y: 0)))
             }
         }
@@ -55,23 +59,37 @@ private struct Hero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: BrandTheme.Space.m) {
-                SweepReader(Sweep(model.flavor)) {
-                    CitrusRing(level: level, sweep: $0, diameter: BrandTheme.Size.heroRing)
+                // In a stack of its own, so the old fruit and the new one share a place while they trade.
+                ZStack {
+                    SweepReader(Sweep(model.flavor)) {
+                        CitrusRing(level: level, sweep: $0, diameter: BrandTheme.Size.heroRing)
+                    }
+                    // Another device is another fruit. It fades in, because no power arrived.
+                    .id(model.selectedDeviceID)
+                    .transition(.opacity)
                 }
-                // Another device is another fruit. It fades in, because no power arrived.
-                .id(model.selectedDeviceID)
-                .transition(.opacity)
+                .frame(width: BrandTheme.Size.heroRing, height: BrandTheme.Size.heroRing)
                 .reacts(reaction, trigger: model.lastEvent?.count ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(level?.percent ?? "–", number: .hero)
                         .contentTransition(.numericText(value: Double(level ?? 0)))
-                    headline
-                        .font(BrandTheme.Typeface.headline)
-                    subtitle
-                        .font(BrandTheme.Typeface.detail)
-                        .foregroundStyle(.textSecondary)
-                        .contentTransition(.numericText())
-                        .fixedSize(horizontal: false, vertical: true)
+                        // The big figures carry air above them, which would sit the column low against the ring.
+                        .padding(.top, -BrandTheme.Space.xs)
+                    // Another device is other words. Stacked, so the old ones leave from where the new ones arrive.
+                    ZStack(alignment: .topLeading) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            headline
+                                .font(BrandTheme.Typeface.headline)
+                                .contentTransition(.numericText())
+                            subtitle
+                                .font(BrandTheme.Typeface.detail)
+                                .foregroundStyle(.textSecondary)
+                                .contentTransition(.numericText())
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .id(model.selectedDeviceID)
+                        .transition(.fadeThrough)
+                    }
                 }
                 // Not a Spacer. Even an empty one charges for the gap next to it.
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,10 +100,14 @@ private struct Hero: View {
             if model.selectedDevice == nil, let snapshot = model.snapshot {
                 DisclosureRow(title: voice.details, isExpanded: $presence.showsDetails)
                     .plainly(Voice.serious.details)
+                    // Gone before the device rows move up into its place.
+                    .transition(.fadeThrough)
                 if presence.showsDetails {
                     Details(readings: snapshot.readings(health: model.health), voice: voice)
                         .padding(BrandTheme.Space.xs)
-                        .transition(.opacity)
+                        // Faded as one picture. The rolling figures otherwise stay solid while their names go.
+                        .compositingGroup()
+                        .transition(.fadeThrough)
                 }
             }
         }
@@ -95,12 +117,13 @@ private struct Hero: View {
     }
 
     private var voice: Voice { model.settings.voice }
-    private var isLow: Bool { model.flavor == .grapefruit }
+    /// By the level alone. A hot Mac is grapefruit too, but not running on pulp.
+    private var isLow: Bool { (model.selectedDevice == nil ? model.batteryFlavor : model.flavor) == .grapefruit }
 
     /// Only the fruit it happened to moves. The Mac doesn't shiver because the mouse is hungry.
     private var reaction: Reaction? {
         guard let event = model.lastEvent?.event else { return nil }
-        let isOnScreen = if case .deviceLow(let name, _, _) = event { model.selectedDevice?.name == name } else { model.selectedDevice == nil }
+        let isOnScreen = if case .deviceLow(let id, _, _, _) = event { model.selectedDevice?.id == id } else { model.selectedDevice == nil }
         return isOnScreen ? Reaction(event) : nil
     }
 
@@ -110,7 +133,11 @@ private struct Hero: View {
 
     @ViewBuilder private var headline: some View {
         if let device = model.selectedDevice {
-            Text(device.name).lineLimit(1)
+            Text(device.name)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: true)
+                .help(device.name)
         } else if let snapshot = model.snapshot {
             Text(voice.headline(snapshot, isLow: isLow, isLowPowerMode: model.isLowPowerMode))
                 .plainly(Voice.serious.headline(snapshot, isLow: isLow, isLowPowerMode: model.isLowPowerMode))

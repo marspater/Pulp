@@ -22,6 +22,8 @@ final class AppModel {
     @ObservationIgnored private var engine = AlertEngine()
     /// False until `start`, so that a demo's readings aren't replaced by real ones.
     @ObservationIgnored private var isStarted = false
+    /// Until the Mac has cooled right down. It likes to flap between warm and hot.
+    @ObservationIgnored private var warnedHot = false
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var wakeObservation: NotificationCenter.ObservationToken?
 
@@ -36,6 +38,7 @@ final class AppModel {
             // A device that keeps its level to itself gets the colour of not knowing, not the Mac's.
             return device.level.map { Flavor(deviceLevel: $0, lowThreshold: settings.rules.deviceLow) } ?? .tangerine
         }
+        if isHot { return .grapefruit }
         return snapshot?.state.isPluggedIn == true ? .lime : batteryFlavor
     }
 
@@ -83,7 +86,7 @@ final class AppModel {
     func refreshWhileVisible() async {
         peripherals?.refresh()
         // On its own, so that the live numbers never wait for a report.
-        Task { health = await power.officialHealth() }
+        if isStarted { Task { health = await power.officialHealth() } }
         while !Task.isCancelled {
             await refresh()
             try? await Task.sleep(for: .seconds(3), tolerance: .seconds(1))
@@ -109,11 +112,20 @@ final class AppModel {
         onEvent(event)
     }
 
+    /// A heat warning that nobody saw doesn't count, so the next one may speak.
+    func forgetHeatWarning() {
+        warnedHot = false
+    }
+
     private func checkTemperature() {
         let state = ProcessInfo.processInfo.thermalState
-        let wasHot = isHot
         isHot = state == .serious || state == .critical
-        if isHot, !wasHot { send(.overheating) }
+        if isHot, !warnedHot {
+            warnedHot = true
+            send(.overheating)
+        } else if state == .nominal {
+            warnedHot = false
+        }
     }
 
     private func setPeripherals(enabled: Bool) {

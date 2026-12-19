@@ -37,6 +37,7 @@ struct Notice: View {
             .font(BrandTheme.Typeface.detail)
             .foregroundStyle(.textSecondary)
             .multilineTextAlignment(.center)
+            .padding(.horizontal, BrandTheme.Space.xs)
             .frame(maxWidth: .infinity, minHeight: BrandTheme.Size.row)
     }
 }

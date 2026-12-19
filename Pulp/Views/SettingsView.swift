@@ -1,5 +1,6 @@
 import ServiceManagement
 import SwiftUI
+import UserNotifications
 
 struct SettingsView: View {
     let settings: AppSettings
@@ -10,15 +11,15 @@ struct SettingsView: View {
             Tab("Notifications", systemImage: "bell.badge") { AlertSettings(settings: settings) }
             Tab("About", systemImage: "info.circle") { AboutView() }
         }
-        .scenePadding()
         .frame(width: BrandTheme.Size.settings.width, height: BrandTheme.Size.settings.height)
     }
 }
 
 private struct GeneralSettings: View {
     @Bindable var settings: AppSettings
+    @Environment(\.appearsActive) private var appearsActive
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var loginError: String?
+    @State private var loginProblem: LocalizedStringResource?
     @State private var iconFailure: AppIconFailure?
     @State private var tapped: AppIconChoice?
     @State private var taps = 0
@@ -61,11 +62,11 @@ private struct GeneralSettings: View {
             }
             Section {
                 Toggle("Launch at Login", isOn: $launchesAtLogin)
-                if let loginError {
-                    // Usually, somebody switched Pulp off there. macOS itself only says that it wasn't permitted.
-                    Text("That didn’t work. Check Login Items in System Settings. (\(loginError))")
+                if let loginProblem {
+                    Text(loginProblem)
                         .font(BrandTheme.Typeface.caption)
                         .foregroundStyle(.textError)
+                    Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
                 }
             }
             Section {
@@ -88,16 +89,34 @@ private struct GeneralSettings: View {
         }
         .formStyle(.grouped)
         .sensoryFeedback(.alignment, trigger: settings.menuBarStyle)
-        .onChange(of: launchesAtLogin) { _, isOn in
-            guard isOn != (SMAppService.mainApp.status == .enabled) else { return }
-            do {
-                if isOn { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                loginError = nil
-            } catch {
-                loginError = error.localizedDescription
-                launchesAtLogin = SMAppService.mainApp.status == .enabled
-            }
+        // Login Items can change behind this window's back, in System Settings.
+        .onChange(of: appearsActive, initial: true) {
+            guard appearsActive else { return }
+            launchesAtLogin = SMAppService.mainApp.status == .enabled
+            loginProblem = nil
         }
+        .onChange(of: launchesAtLogin) { _, isOn in setLaunchesAtLogin(isOn) }
+    }
+
+    private func setLaunchesAtLogin(_ isOn: Bool) {
+        guard isOn != (SMAppService.mainApp.status == .enabled) else { return }
+        var failed = false
+        do {
+            if isOn { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            failed = true
+        }
+        let status = SMAppService.mainApp.status
+        // macOS only ever says "not permitted". Either Pulp was switched off there, or it is remembering an older copy,
+        // and only taking it off the list clears that.
+        loginProblem = if isOn, status == .requiresApproval {
+            "Allow Pulp in System Settings → General → Login Items."
+        } else if failed {
+            "That didn’t work. Remove Pulp in System Settings → General → Login Items, then try again."
+        } else {
+            nil
+        }
+        if loginProblem != nil { launchesAtLogin = status == .enabled }
     }
 }
 
@@ -118,6 +137,8 @@ private struct IconTileStyle: ButtonStyle {
 
 private struct AlertSettings: View {
     @Bindable var settings: AppSettings
+    @Environment(\.appearsActive) private var appearsActive
+    @State private var permission: UNAuthorizationStatus?
 
     var body: some View {
         Form {
@@ -125,6 +146,7 @@ private struct AlertSettings: View {
                 threshold("Low Battery Alert", $settings.rules.low, Array(stride(from: 10, through: 50, by: 5)))
                 threshold("Charge Limit Alert", $settings.rules.chargeLimit, Array(stride(from: 70, through: 95, by: 5)))
                 threshold("Low Device Alert", $settings.rules.deviceLow, Array(stride(from: 10, through: 50, by: 5)))
+                    .disabled(!settings.showsDevices)
             }
             Section {
                 Toggle("Show Pop-Up", isOn: $settings.showsPopUp)
@@ -133,11 +155,30 @@ private struct AlertSettings: View {
                 }
                 .disabled(!settings.showsPopUp)
                 Toggle("Send to Notification Center", isOn: $settings.sendsNotifications)
+                if settings.sendsNotifications, let blocked {
+                    Text(blocked)
+                        .font(BrandTheme.Typeface.caption)
+                        .foregroundStyle(.textError)
+                }
                 Toggle("Sound Effects", isOn: $settings.playsSounds)
             }
         }
         .formStyle(.grouped)
         .sensoryFeedback(.alignment, trigger: settings.rules)
+        // Permission changes in System Settings, so it looks again whenever this window comes back.
+        .task(id: appearsActive) {
+            permission = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        }
+    }
+
+    /// Why notifications don't arrive the way the switches promise.
+    private var blocked: LocalizedStringResource? {
+        switch permission {
+        case .denied: "Allow notifications for Pulp in System Settings."
+        // Granted quietly, to go next to the pop-up. Without one that isn't enough, and macOS won't ask again.
+        case .provisional where !settings.showsPopUp: "Allow notification banners for Pulp in System Settings."
+        default: nil
+        }
     }
 
     private func threshold(_ title: LocalizedStringKey, _ value: Binding<Int>, _ options: [Int]) -> some View {

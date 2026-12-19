@@ -24,6 +24,13 @@ enum MotionTokens {
 }
 
 extension AnyTransition {
+    /// Words giving way to other words. The old ones are gone before the new ones show, so they never print over
+    /// each other. Fades only, so it stays as it is with Reduce Motion.
+    static var fadeThrough: AnyTransition {
+        .asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.18).delay(0.12)),
+                    removal: .opacity.animation(.easeOut(duration: 0.12)))
+    }
+
     /// A piece of glass with its content, coming in or out of focus. It grows out of `anchor`, the panel out of its beak.
     static func juicy(from anchor: UnitPoint = .top) -> AnyTransition {
         MotionTokens.isReduced ? .opacity : .scale(scale: 0.86, anchor: anchor).combined(with: .opacity)

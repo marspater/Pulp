@@ -99,7 +99,8 @@ nonisolated struct Voice: Equatable {
                device.chargingCase.map { "C\u{2009}\($0.percent)" }]
         // Thin spaces, so that it still fits on one line when everything is at 100%. Good news shouldn't wrap.
         // Where people write "100 %", that space has to breathe in too, or the line misses by 0.02 points.
-        var lines = [isSerious ? parts.compactMap(\.self).joined(separator: " · ")
+        // Lines break between parts, never between a part's name and its number.
+        var lines = [isSerious ? parts.compactMap { $0?.replacing(" ", with: "\u{A0}") }.joined(separator: "\u{A0}· ")
             : parts.compactMap(\.self).joined(separator: "\u{2009}·\u{2009}").replacing("\u{202F}", with: "\u{200A}")]
         if !isSerious {
             if isLow {
@@ -109,6 +110,13 @@ nonisolated struct Voice: Equatable {
             }
         }
         return lines.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    // MARK: Menu Bar
+
+    /// What VoiceOver hears on the icon. Plain in both voices: nobody should have to decode a pun by ear.
+    static func spokenLevel(_ level: Int, isPluggedIn: Bool) -> String {
+        isPluggedIn ? "\(level.percent), \(String(localized: "Plugged In"))" : level.percent
     }
 
     // MARK: Events
@@ -122,10 +130,11 @@ nonisolated struct Voice: Equatable {
             return switch event {
             case .pluggedIn: String(localized: "Charging…")
             case .unplugged: String(localized: "Charger Removed")
-            case .low(let level), .chargeLimit(let level): String(localized: "\(level.percent) Remaining")
+            case .low(let level): String(localized: "\(level.percent) Remaining")
+            case .chargeLimit(let level): String(localized: "Charged to \(level.percent)")
             case .full: String(localized: "Charging Complete")
             case .overheating: String(localized: "Overheating")
-            case .deviceLow(let name, _, _): name
+            case .deviceLow(_, let name, _, _): name
             }
         }
         return switch event {
@@ -135,7 +144,7 @@ nonisolated struct Voice: Equatable {
         case .chargeLimit(let level): "\(level.percent) — Ripe Enough"
         case .full: "Fully Ripe"
         case .overheating: "Turning Into Marmalade"
-        case .deviceLow(let name, _, _): name
+        case .deviceLow(_, let name, _, _): name
         }
     }
 
@@ -148,7 +157,7 @@ nonisolated struct Voice: Equatable {
             case .chargeLimit: AttributedString(localized: "Consider unplugging to preserve battery health.")
             case .full: AttributedString(localized: "Your battery is fully charged.")
             case .overheating: AttributedString(localized: "High temperatures can deplete your battery more quickly and cause long-term damage.")
-            case .deviceLow(_, _, let level): AttributedString(localized: "\(level.percent) Remaining")
+            case .deviceLow(_, _, _, let level): AttributedString(localized: "\(level.percent) Remaining")
             }
         }
         switch event {
@@ -166,7 +175,7 @@ nonisolated struct Voice: Equatable {
         case .full: return "Unplug and go cause chaos."
         // The only one that must not need explaining.
         case .overheating: return "Your Mac is too hot. Give it some air."
-        case .deviceLow(let name, let kind, _): return AttributedString(nudge(kind, name: name))
+        case .deviceLow(_, let name, let kind, _): return AttributedString(nudge(kind, name: name))
         }
     }
 
@@ -221,7 +230,7 @@ nonisolated extension PowerEvent {
     /// The level that set it off.
     var level: Int? {
         switch self {
-        case .low(let level), .chargeLimit(let level), .deviceLow(_, _, let level): level
+        case .low(let level), .chargeLimit(let level), .deviceLow(_, _, _, let level): level
         case .pluggedIn, .unplugged, .full, .overheating: nil
         }
     }

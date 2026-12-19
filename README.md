@@ -55,7 +55,7 @@ Your battery is a citrus slice with ten segments, and the light behind it is you
 | **Pop-up** | Appears when you plug in, unplug, run low, reach your charge limit, get full or get too hot. Five positions, or none. |
 | **Panel** | Level, time left, maximum capacity, cycle count, charger wattage, and the power going into the battery and into the Mac. |
 | **Bluetooth devices** | Their own levels and low battery alerts. Off until you turn it on, because macOS then asks for Bluetooth access. |
-| **Menu bar icon** | With percentage, time, cycle count or nothing next to it. Or no icon at all. |
+| **Menu bar icon** | With percentage, time, cycle count or nothing inside it. Or no icon at all. |
 | **Notifications** | Go quietly to Notification Center, or appear as banners when the pop-up is off. |
 | **Languages** | English and Ukrainian in full, 15 more in part. |
 | **Launch at Login** | If you want. Pulp doesn't invite itself. |

@@ -67,6 +67,23 @@ struct AlertEngineTests {
             == [.chargeLimit(80), .unplugged, .pluggedIn, .unplugged, .pluggedIn, .chargeLimit(80)])
     }
 
+    @Test func aTripSleptThroughStillRearmsTheChargeLimit() {
+        #expect(run([(78, .charging), (80, .charging), (79, .discharging), (75, .charging), (80, .charging)])
+            == [.chargeLimit(80), .unplugged, .pluggedIn, .chargeLimit(80)])
+    }
+
+    @Test func aRaisedChargeLimitSpeaksUpAgainAndALoweredOneDoesNot() {
+        var engine = AlertEngine()
+        func charging(_ level: Int, limit: Int) -> [PowerEvent] {
+            engine.events(for: BatterySnapshot(level: level, state: .charging), rules: AlertRules(chargeLimit: limit))
+        }
+        #expect(charging(79, limit: 80).isEmpty)
+        #expect(charging(80, limit: 80) == [.chargeLimit(80)])
+        #expect(charging(80, limit: 90).isEmpty)
+        #expect(charging(90, limit: 90) == [.chargeLimit(90)])
+        #expect(charging(91, limit: 70).isEmpty)
+    }
+
     @Test func fullFiresOnceWhileTheLevelDrifts() {
         #expect(run([(99, .charging), (100, .full), (98, .full), (97, .full), (96, .full), (95, .full)]) == [.full])
         #expect(run([(99, .charging), (100, .full), (90, .discharging), (95, .charging), (100, .full)])
@@ -79,16 +96,37 @@ struct AlertEngineTests {
         #expect(run([(50, .charging), (95, .charging)], rules: off).isEmpty)
     }
 
+    @Test func aMissedWarningIsShownOnlyWhileItIsStillTrue() {
+        let mouse = PowerEvent.deviceLow(id: "m", name: "Mouse", kind: .other, level: 18)
+        let missed: [PowerEvent] = [.low(20), mouse, .overheating]
+        func shown(level: Int, _ state: PowerSourceState = .discharging, mouse: Int? = 12, isHot: Bool = false) -> PowerEvent? {
+            PowerEvent.stillTrue(of: missed, snapshot: BatterySnapshot(level: level, state: state),
+                                 devices: [.init(id: "m", name: "Mouse", main: mouse)], isHot: isHot, rules: AlertRules())
+        }
+        #expect(shown(level: 12, isHot: true) == .low(12))
+        #expect(shown(level: 20, .charging, isHot: true) == .overheating)
+        #expect(shown(level: 50) == .deviceLow(id: "m", name: "Mouse", kind: .other, level: 12))
+        #expect(shown(level: 50, mouse: 90) == nil)
+        #expect(shown(level: 50, mouse: nil) == nil)
+        // A namesake's empty battery is none of its business.
+        #expect(PowerEvent.stillTrue(of: missed, snapshot: nil, devices: [.init(id: "other", name: "Mouse", main: 3)],
+                                     isHot: false, rules: AlertRules()) == nil)
+        // Off stays off, even at zero.
+        #expect(PowerEvent.stillTrue(of: missed, snapshot: BatterySnapshot(level: 0, state: .discharging),
+                                     devices: [.init(id: "m", name: "Mouse", main: 0)],
+                                     isHot: false, rules: AlertRules(low: 0, deviceLow: 0)) == nil)
+    }
+
     @Test func lowDeviceFiresOnceEvenAcrossReconnects() {
         var engine = AlertEngine()
         func mouse(_ level: Int?) -> [BluetoothDeviceBattery] { [.init(id: "m", name: "Mouse", main: level)] }
         let rules = AlertRules()
         #expect(engine.events(for: mouse(25), rules: rules).isEmpty)
-        #expect(engine.events(for: mouse(18), rules: rules) == [.deviceLow(name: "Mouse", kind: .other, level: 18)])
+        #expect(engine.events(for: mouse(18), rules: rules) == [.deviceLow(id: "m", name: "Mouse", kind: .other, level: 18)])
         #expect(engine.events(for: [], rules: rules).isEmpty)
         #expect(engine.events(for: mouse(nil), rules: rules).isEmpty)
         #expect(engine.events(for: mouse(17), rules: rules).isEmpty)
         #expect(engine.events(for: mouse(90), rules: rules).isEmpty)
-        #expect(engine.events(for: mouse(20), rules: rules) == [.deviceLow(name: "Mouse", kind: .other, level: 20)])
+        #expect(engine.events(for: mouse(20), rules: rules) == [.deviceLow(id: "m", name: "Mouse", kind: .other, level: 20)])
     }
 }

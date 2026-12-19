@@ -21,6 +21,8 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         size: BrandTheme.Size.panel.withRoomForShadow, acceptsKey: true)
     private var presence = Presence()
     private var clickMonitor: Any?
+    /// The displays as the panel found them.
+    private var displays: [NSRect] = []
     private var isOpenedFromCode = false
     /// When a panel opened from code last closed.
     private var closedFromCode: ContinuousClock.Instant?
@@ -61,6 +63,15 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         if !animated { panel.tearDown() }
     }
 
+    /// A display came, went or changed. A panel left where it was would hang from nothing.
+    func screensChanged() {
+        // Also posted when only the brightness headroom changes, so it closes only if it would now be somewhere else.
+        guard isOpen, Self.displays != displays else { return }
+        close(animated: false)
+    }
+
+    private static var displays: [NSRect] { NSScreen.screens.flatMap { [$0.frame, $0.visibleFrame] } }
+
     // MARK: Expanded interface
 
     func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) {
@@ -83,6 +94,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     private func present() {
         guard let (frame, beak) = frame() else { return }
         onOpen()
+        displays = Self.displays
         let presence = Presence()
         self.presence = presence
         panel.setFrame(frame, display: false)
@@ -117,22 +129,27 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     /// Centred under the icon, on whichever display it was clicked, and where on the glass the beak points up at it.
     /// Nil without any display.
     private func frame() -> (NSRect, beak: CGFloat?)? {
-        guard let screen = item.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
-        var frame = NSRect(origin: .zero, size: panel.frame.size)
-        var anchor = NSRect(x: screen.visibleFrame.maxX, y: screen.visibleFrame.maxY, width: 0, height: 0)
-        var hasIcon = false
+        guard var screen = NSScreen.main ?? NSScreen.screens.first else { return nil }
+        var icon: NSRect?
         if item.isVisible, let button = item.button, let window = button.window {
-            anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
-            hasIcon = true
+            let rect = window.convertToScreen(button.convert(button.bounds, to: nil))
+            // macOS may park an icon it has no room for out of sight. Only one near the top of a display counts.
+            let homes = [window.screen].compactMap(\.self) + NSScreen.screens
+            if let home = homes.first(where: { ($0.frame.minX..<$0.frame.maxX).contains(rect.midX) && rect.minY > $0.frame.midY }) {
+                (screen, icon) = (home, rect)
+            }
         }
+        var frame = NSRect(origin: .zero, size: panel.frame.size)
+        let anchor = icon ?? NSRect(x: screen.visibleFrame.maxX, y: screen.visibleFrame.maxY, width: 0, height: 0)
         frame.origin = NSPoint(
             x: anchor.midX - frame.width / 2,
-            y: min(anchor.minY, screen.visibleFrame.maxY) - BrandTheme.Space.xs - frame.height + BrandTheme.Space.xl)
+            y: (min(anchor.minY, screen.visibleFrame.maxY) - BrandTheme.Space.xs - frame.height + BrandTheme.Space.xl).rounded())
         // Only sideways. The window is taller than its content, so its lower edge may leave the screen.
         let sideways = frame.clamped(to: screen.visibleFrame.insetBy(dx: BrandTheme.Space.xs - BrandTheme.Space.xl, dy: 0))
-        frame.origin.x = sideways.minX
+        // Whole points, or the beak and every edge sit between pixels at 1x.
+        frame.origin.x = sideways.minX.rounded()
         // The glass starts `Space.xl` inside the window.
-        let beak = hasIcon ? Shell.beak(at: anchor.midX - frame.minX - BrandTheme.Space.xl, in: BrandTheme.Size.panel.width) : nil
+        let beak = icon != nil ? Shell.beak(at: anchor.midX - frame.minX - BrandTheme.Space.xl, in: BrandTheme.Size.panel.width) : nil
         // The beak grows up into the gap under the menu bar, so the glass below it stays where it was.
         if beak != nil { frame.origin.y += BrandTheme.Size.beak.height }
         return (frame, beak)
@@ -143,7 +160,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     private func show(_ glyph: MenuBarGlyph?, style: MenuBarStyle) {
         item.isVisible = style != .hidden
         if let button = item.button { glyphPlayer.show(glyph, on: button, animated: item.isVisible) }
-        item.button?.setAccessibilityValue(glyph?.level.percent)
+        item.button?.setAccessibilityValue(glyph.map { Voice.spokenLevel($0.level, isPluggedIn: $0.isPluggedIn) })
     }
 
     private static func glyph(for model: AppModel) -> MenuBarGlyph? {

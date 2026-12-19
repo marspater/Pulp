@@ -24,7 +24,7 @@ The idea: the battery level is the light behind a slice of fruit. Charged cells 
 | `BrandTheme.Typeface` | `headline`, `label`, `detail`, `caption`, `symbol`, `wordmark` | Words and units, in SF Pro. `wordmark` is SF Rounded and only for "Pulp" in About |
 | `ColorToken` | `.textSecondary`, `.textError`, `.backing`, `.hoverFill`, `.rowSelection` | Each resolves for light, dark, Increase Contrast and Reduce Transparency. Primary text is `.primary` |
 | `Flavor` | `tangerine`, `lime`, `lemon`, `grapefruit` | On battery, plugged in, Low Power Mode (in the menu bar: nearly low), low or too hot |
-| `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `sweep`, `ripple`, `touch` | Each becomes a short fade with Reduce Motion |
+| `MotionTokens` | `arrive`, `leave`, `morph`, `pour`, `sweep`, `ripple`, `touch` | Each becomes a short fade with Reduce Motion. Words that replace other words use the `fadeThrough` transition |
 
 Need a value that isn't here? Add it to the token file, not to the screen.
 

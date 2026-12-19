@@ -4,13 +4,15 @@ import SwiftUI
 struct RowButtonStyle: ButtonStyle {
     var height = BrandTheme.Size.row
     var fillsWidth = true
+    /// Pressing the chosen one does nothing, so it doesn't pretend to give way.
+    var isSelected = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.horizontal, BrandTheme.Space.xs)
             .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
             .frame(height: height)
-            .pointerFeedback(in: .rect(cornerRadius: BrandTheme.Radius.row), isPressed: configuration.isPressed)
+            .pointerFeedback(in: .rect(cornerRadius: BrandTheme.Radius.row), isPressed: configuration.isPressed && !isSelected)
     }
 }
 
@@ -32,7 +34,7 @@ struct RowLabel<Trailing: View>: View {
             Image(systemName: symbol)
                 .frame(width: BrandTheme.Size.icon)
                 .accessibilityHidden(true)
-            title.lineLimit(1)
+            title.lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 0)
             trailing
         }
@@ -62,7 +64,7 @@ struct DeviceRow: View {
                 }
             }
         }
-        .buttonStyle(.row)
+        .buttonStyle(RowButtonStyle(isSelected: isSelected))
         .background {
             if isSelected {
                 RoundedRectangle(cornerRadius: BrandTheme.Radius.row)

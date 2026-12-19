@@ -28,7 +28,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         self?.settingsScene.environment.openSettings()
     }
     private var isDisplayAsleep = false
-    private lazy var popUp: PopUpController = PopUpController(model: model) { [weak self] in self?.statusItem.open() }
+    /// Warnings that came up in the dark or behind the lock screen, to be shown when somebody can see them.
+    private var missedWarnings: [PowerEvent] = []
+    private var screenObservation: NotificationCenter.ObservationToken?
+    private lazy var popUp: PopUpController = PopUpController(model: model) { [weak self] event in
+        self?.select(event)
+        self?.statusItem.open()
+    }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.addSceneRepresentation(settingsScene)
@@ -36,12 +42,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = statusItem
+        installMenu()
         UNUserNotificationCenter.current().delegate = self
         Task { try? await Citrus.prepare() }
         model.onEvent = { [weak self] in self?.announce($0) }
         let workspace = NSWorkspace.shared.notificationCenter
         Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidSleep) { displayWentToSleep() } }
-        Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidWake) { isDisplayAsleep = false } }
+        Task { for await _ in workspace.messages(of: NSWorkspace.self, for: .screensDidWake) { displayWoke() } }
+        // Waking often only gets as far as the lock screen. macOS names this one nowhere, but has posted it for years.
+        // Once Pulp has been in front and left again, say after Settings, macOS would hold this one back.
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(screenUnlocked), name: Notification.Name("com.apple.screenIsUnlocked"), object: nil,
+            suspensionBehavior: .deliverImmediately)
+        screenObservation = NotificationCenter.default.addObserver(of: NSApplication.self, for: .didChangeScreenParameters) { [weak self] _ in
+            self?.statusItem.screensChanged()
+            self?.popUp.screensChanged()
+        }
         #if DEBUG
         if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
@@ -51,6 +67,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             settings.appIcon = .split
         }
         model.start()
+    }
+
+    /// No menu bar ever shows for Pulp, but without a menu ⌘W and ⌘Q do nothing in Settings.
+    private func installMenu() {
+        let commands = NSMenu()
+        commands.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        commands.addItem(withTitle: String(localized: "Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let item = NSMenuItem()
+        item.submenu = commands
+        let menu = NSMenu()
+        menu.addItem(item)
+        NSApp.mainMenu = menu
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -65,15 +93,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         notification.request.content.interruptionLevel == .passive ? .list : [.banner, .list]
     }
 
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        let identifier = response.notification.request.identifier
+        model.selectedDeviceID = model.devices.first { "device-\($0.id)" == identifier }?.id
+        statusItem.open()
+    }
+
     private func announce(_ event: PowerEvent) {
-        // Nobody is looking while the display sleeps. Notification Center keeps the event for later.
-        if !isDisplayAsleep {
-            if settings.playsSounds { event.playSound() }
-            // With the panel open, its own fruit reacts.
-            if settings.showsPopUp, !statusItem.isOpen { popUp.show(event) }
+        if event.isWarning, isDisplayAsleep || isScreenLocked {
+            missedWarnings.append(event)
+        } else if !isDisplayAsleep {
+            // With the panel open there is no pop-up, so the panel turns to the fruit it happened to.
+            if statusItem.isOpen, event.isNotable { select(event) }
+            show(event)
         }
         if settings.sendsNotifications, event.isNotable {
             Task { await Notifier.send(event, snapshot: model.snapshot, voice: settings.voice, asBanner: !settings.showsPopUp) }
+        }
+    }
+
+    private func show(_ event: PowerEvent) {
+        if settings.playsSounds { event.playSound() }
+        // With the panel open, its own fruit reacts.
+        if settings.showsPopUp, !statusItem.isOpen { popUp.show(event) }
+    }
+
+    private func displayWoke() {
+        isDisplayAsleep = false
+        if !isScreenLocked { showMissedWarning() }
+    }
+
+    @objc private func screenUnlocked() {
+        showMissedWarning()
+    }
+
+    private var isScreenLocked: Bool {
+        (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool == true
+    }
+
+    private func showMissedWarning() {
+        guard !missedWarnings.isEmpty else { return }
+        // Still "locked" at this point means macOS hasn't caught up with its own unlock.
+        let isFlagLate = isScreenLocked
+        Task {
+            // The last reading may be from before the lid closed.
+            await model.refresh()
+            // Gone dark again meanwhile: they wait for the next time.
+            guard !isDisplayAsleep, isFlagLate || !isScreenLocked else { return }
+            let missed = missedWarnings
+            missedWarnings = []
+            if missed.contains(.overheating), !model.isHot { model.forgetHeatWarning() }
+            if let warning = PowerEvent.stillTrue(
+                of: missed, snapshot: model.snapshot, devices: model.devices, isHot: model.isHot, rules: settings.rules) {
+                show(warning)
+            }
+        }
+    }
+
+    /// Turns the panel to the fruit it happened to. Nil is this Mac.
+    private func select(_ event: PowerEvent) {
+        model.selectedDeviceID = if case .deviceLow(let id, _, _, _) = event {
+            model.devices.first { $0.id == id }?.id
+        } else {
+            nil
         }
     }
 
@@ -99,15 +182,9 @@ extension AppIconChoice {
         }
         #endif
         let app = Bundle.main.bundleURL, plist = app.appending(path: "Contents/Info.plist")
-        guard FileManager.default.isWritableFile(atPath: app.appending(path: "Contents/MacOS").path),
-              let old = try? Data(contentsOf: plist),
+        guard let old = try? Data(contentsOf: plist),
               var info = try? PropertyListSerialization.propertyList(from: old, format: nil) as? [String: Any]
         else { return .readOnly }
-        // The picture older versions pasted onto the folder (`Icon\r`, yes, a carriage return) would hide the real one.
-        if FileManager.default.fileExists(atPath: app.appending(path: "Icon\r").path) {
-            NSWorkspace.shared.setIcon(nil, forFile: app.path, options: [])
-        }
-        info["CFBundleIconName"] = assetName
         func codesign(_ arguments: [String]) -> Bool {
             let codesign = Process()
             codesign.executableURL = URL(filePath: "/usr/bin/codesign")
@@ -118,6 +195,15 @@ extension AppIconChoice {
             codesign.waitUntilExit()
             return codesign.terminationStatus == 0
         }
+        // Already wearing it, and the signature holds: nothing to rewrite.
+        guard needsApplying(bundleIconName: info["CFBundleIconName"] as? String) || !codesign(["--verify", "--strict"])
+        else { return nil }
+        guard FileManager.default.isWritableFile(atPath: app.appending(path: "Contents/MacOS").path) else { return .readOnly }
+        // The picture older versions pasted onto the folder (`Icon\r`, yes, a carriage return) would hide the real one.
+        if FileManager.default.fileExists(atPath: app.appending(path: "Icon\r").path) {
+            NSWorkspace.shared.setIcon(nil, forFile: app.path, options: [])
+        }
+        info["CFBundleIconName"] = assetName
         // Keeping the flags keeps the hardened runtime.
         let sign = ["--force", "--sign", "-", "--preserve-metadata=entitlements,flags,requirements"]
         let written = (try? PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)

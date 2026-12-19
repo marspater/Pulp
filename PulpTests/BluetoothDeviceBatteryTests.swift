@@ -81,6 +81,11 @@ struct BluetoothDeviceBatteryTests {
         #expect(Device.roster(connected: [], profiler: [], hid: [], gatt: gatt).isEmpty)
     }
 
+    @Test func anAccessoryTheRegistryListsTwiceGetsOneRow() {
+        let keyboard = Device(id: "k", name: "Keyboard", main: 40)
+        #expect(Device.roster(connected: [], profiler: [], hid: [keyboard, keyboard], gatt: []) == [keyboard])
+    }
+
     @Test func deviceWithoutBatteryIsListedLast() {
         let roster = Device.roster(
             connected: [Device(id: "s", name: "Speaker"), Device(id: "a", name: "AirPods", left: 100)],

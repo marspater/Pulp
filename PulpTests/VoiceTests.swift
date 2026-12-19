@@ -14,7 +14,7 @@ struct VoiceTests {
     ]
     nonisolated private static let events: [PowerEvent] = [
         .pluggedIn, .unplugged, .low(20), .low(8), .chargeLimit(95), .full, .overheating,
-    ] + kinds.map { .deviceLow(name: $0 == .mouse ? "Magic Mouse" : "Device", kind: $0, level: 20) }
+    ] + kinds.map { .deviceLow(id: "d", name: $0 == .mouse ? "Magic Mouse" : "Device", kind: $0, level: 20) }
 
     /// Next to the big fruit.
     private static let heroSpace = BrandTheme.Size.panel.width - 4 * BrandTheme.Space.xs - BrandTheme.Size.heroRing - BrandTheme.Space.m
@@ -91,7 +91,7 @@ struct VoiceTests {
             #expect(try width(uk(key), Self.caption) <= Self.labelSpace, "\(key)")
         }
         for title in try ["Charging…", "Charger Removed", "Not Charging", "Charging Complete"].map(uk)
-            + [uk("%@ Remaining").replacing("%@", with: full)] {
+            + [uk("%@ Remaining"), uk("Charged to %@")].map({ $0.replacing("%@", with: full) }) {
             #expect(try width(title, Self.headline) <= popUpSpace(title: title, number: full), "\(title)")
         }
         #expect(try width(uk("Overheating"), Self.headline) <= popUpSpace(title: "", number: nil))
@@ -122,6 +122,7 @@ struct VoiceTests {
     @Test func seriousIsSerious() {
         let mouse = BluetoothDeviceBattery(id: "m", name: "Magic Mouse", kind: .mouse, main: 14)
         #expect(Voice.serious.title(.low(19), nil) == "\(19.percent) Remaining")
+        #expect(Voice.serious.title(.chargeLimit(80), nil) == "Charged to \(80.percent)")
         #expect(Voice.serious.label(.cycleCount) == "Cycle Count")
         #expect(Voice.serious.summary(mouse, isLow: true).isEmpty)
         #expect(voice.summary(mouse, isLow: true) == "Needs a belly-up nap.")
@@ -143,7 +144,9 @@ struct VoiceTests {
         var pods = BluetoothDeviceBattery(id: "p", name: "AirPods Pro", kind: .headphones, left: 72, right: 80, chargingCase: 41)
         let tight = [("L", 72), ("R", 80), ("C", 41)].map { "\($0)\u{2009}\($1.percent.replacing("\u{202F}", with: "\u{200A}"))" }
         #expect(voice.summary(pods, isLow: false) == tight.joined(separator: "\u{2009}·\u{2009}"))
-        #expect(Voice.serious.summary(pods, isLow: false) == "Left \(72.percent) · Right \(80.percent) · Case \(41.percent)")
+        // Unbreakable inside a part, so a long line wraps between parts.
+        let serious = ["Left\u{A0}\(72.percent)", "Right\u{A0}\(80.percent)", "Case\u{A0}\(41.percent)"]
+        #expect(Voice.serious.summary(pods, isLow: false) == serious.joined(separator: "\u{A0}· "))
         pods.left = 50
         let summary = voice.summary(pods, isLow: false)
         #expect(summary.hasSuffix("\nRighty’s showing off."))

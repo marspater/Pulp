@@ -13,7 +13,7 @@ extension PowerEvent {
         case .chargeLimit: "chargeLimit"
         case .full: "full"
         case .overheating: "overheating"
-        case .deviceLow(let name, _, _): "device-\(name)"
+        case .deviceLow(let id, _, _, _): "device-\(id)"
         }
     }
 

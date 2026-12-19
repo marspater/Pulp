@@ -49,6 +49,14 @@ struct AppSettingsTests {
         #expect(settings.appIcon == .split)
         #expect(settings.popUpPosition == .top)
         #expect(settings.rules.low == AlertRules().low)
+
+        defaults.set(-1, forKey: "quip")
+        defaults.set(Int.max, forKey: "lowThreshold")
+        defaults.set(Int.min, forKey: "chargeLimit")
+        let outOfRange = AppSettings(defaults: defaults)
+        #expect(outOfRange.quip == 0)
+        #expect(outOfRange.rules.low == 1_000_000)
+        #expect(outOfRange.rules.chargeLimit == 0)
     }
 
     /// Launch only re-signs the bundle when it names another icon than the chosen one.

@@ -98,7 +98,10 @@ final class AppSettings {
         func bool(_ key: String, default value: Bool) -> Bool {
             defaults.object(forKey: key) == nil ? value : defaults.bool(forKey: key)
         }
-        func int(_ key: String, default value: Int) -> Int { defaults.object(forKey: key) as? Int ?? value }
+        // A hand-edited plist may hold anything, and the far ends of Int overflow the sums done with these.
+        func int(_ key: String, default value: Int) -> Int {
+            min(max(defaults.object(forKey: key) as? Int ?? value, 0), 1_000_000)
+        }
         appIcon = defaults.string(forKey: "appIcon").flatMap(AppIconChoice.init) ?? .split
         menuBarStyle = defaults.string(forKey: "menuBarStyle").flatMap(MenuBarStyle.init) ?? .percentage
         popUpPosition = defaults.string(forKey: "popUpPosition").flatMap(PopUpPosition.init) ?? .top

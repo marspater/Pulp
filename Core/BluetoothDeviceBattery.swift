@@ -84,8 +84,8 @@ nonisolated extension BluetoothDeviceBattery {
             return device
         }
         // A Magic accessory on a USB cable is in the registry but not connected over Bluetooth.
-        let known = Set(result.map(\.id))
-        result += hid.filter { !known.contains($0.id) }
+        var known = Set(result.map(\.id))
+        result += hid.filter { known.insert($0.id).inserted }
         return result.sorted { ($0.level ?? 101, $0.name) < ($1.level ?? 101, $1.name) }
     }
 }

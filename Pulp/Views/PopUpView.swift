@@ -21,15 +21,17 @@ struct PopUpView: View {
 
     private func content(_ sweep: Sweep) -> some View {
         HStack(spacing: BrandTheme.Space.s) {
-            icon(sweep)
+            // In a stack of its own, so an icon on its way out doesn't take a second place in the row.
+            ZStack { icon(sweep) }
                 .reacts(Reaction(state.event), trigger: state.count)
             if state.isExpanded {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
                         .font(BrandTheme.Typeface.headline)
                         .lineLimit(1)
+                        .truncationMode(.middle)
                         .accessibilityLabel(Voice.serious.title(state.event, model.snapshot))
-                    Text(model.settings.voice.message(state.event, model.snapshot))
+                    Text(message)
                         .font(BrandTheme.Typeface.caption)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(2)
@@ -38,7 +40,7 @@ struct PopUpView: View {
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .transition(MotionTokens.isReduced ? .opacity : AnyTransition(.blurReplace))
-                if let level, !title.contains(level.percent) {
+                if let level, !title.contains(level.percent), !String(message.characters).contains(level.percent) {
                     Text(level.percent, number: .level)
                         .contentTransition(.numericText(value: Double(level)))
                         .transition(.opacity)
@@ -60,6 +62,8 @@ struct PopUpView: View {
     }
 
     private var title: String { model.settings.voice.title(state.event, model.snapshot) }
+
+    private var message: AttributedString { model.settings.voice.message(state.event, model.snapshot) }
 
     private var level: Int? { state.event == .overheating ? nil : state.event.level ?? model.snapshot?.level }
 

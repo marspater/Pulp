@@ -24,8 +24,8 @@ enum MotionTokens {
 }
 
 extension AnyTransition {
-    /// A piece of glass with its content, coming in or out of focus.
-    static var juicy: AnyTransition {
-        MotionTokens.isReduced ? .opacity : .scale(scale: 0.86, anchor: .top).combined(with: .opacity)
+    /// A piece of glass with its content, coming in or out of focus. It grows out of `anchor`, the panel out of its beak.
+    static func juicy(from anchor: UnitPoint = .top) -> AnyTransition {
+        MotionTokens.isReduced ? .opacity : .scale(scale: 0.86, anchor: anchor).combined(with: .opacity)
     }
 }

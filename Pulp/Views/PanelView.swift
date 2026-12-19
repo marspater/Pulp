@@ -6,6 +6,8 @@ enum PanelAction { case settings, quit }
 struct PanelView: View {
     let model: AppModel
     let presence: Presence
+    /// The x of the menu bar icon over the glass. Nil without an icon to point at.
+    var beak: CGFloat?
     let perform: (PanelAction) -> Void
 
     var body: some View {
@@ -18,9 +20,9 @@ struct PanelView: View {
                     SectionDivider()
                     footer
                 }
-                .glassShell(juice: model.flavor.rind)
+                .glassShell(juice: model.flavor.rind, beak: beak)
                 .animation(MotionTokens.morph, value: model.flavor)
-                .transition(.juicy)
+                .transition(.juicy(from: UnitPoint(x: (beak ?? BrandTheme.Size.panel.width / 2) / BrandTheme.Size.panel.width, y: 0)))
             }
         }
         .frame(width: BrandTheme.Size.panel.width)

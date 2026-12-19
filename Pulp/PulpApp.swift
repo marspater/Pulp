@@ -45,6 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         #if DEBUG
         if Demo.run(model: model, statusItem: statusItem) { return }
         #endif
+        // A rebuilt or replaced Pulp names the default icon again. Where it can't change that, it wears the default.
+        let plist = NSDictionary(contentsOf: Bundle.main.bundleURL.appending(path: "Contents/Info.plist"))
+        if settings.appIcon.needsApplying(bundleIconName: plist?["CFBundleIconName"] as? String), settings.appIcon.apply() != nil {
+            settings.appIcon = .split
+        }
         model.start()
     }
 
@@ -77,5 +82,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         isDisplayAsleep = true
         popUp.hide()
         statusItem.close(animated: false)
+    }
+}
+
+extension AppIconChoice {
+    /// The look without dark or tinted. A picture can only hold one.
+    var image: NSImage? { Bundle.main.image(forResource: assetName) }
+
+    /// Names the icon in the app's own Info.plist and signs the app again, so the icon keeps the dark, clear
+    /// and tinted styles of macOS. Nil when it worked. Otherwise leaves the app as it was, whenever it still can.
+    func apply() -> AppIconFailure? {
+        #if DEBUG
+        // Previews and the demo play with a pretend Mac. The real bundle stays as it was built.
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" || UserDefaults.standard.string(forKey: "demo") != nil {
+            return nil
+        }
+        #endif
+        let app = Bundle.main.bundleURL, plist = app.appending(path: "Contents/Info.plist")
+        guard FileManager.default.isWritableFile(atPath: app.appending(path: "Contents/MacOS").path),
+              let old = try? Data(contentsOf: plist),
+              var info = try? PropertyListSerialization.propertyList(from: old, format: nil) as? [String: Any]
+        else { return .readOnly }
+        // The picture older versions pasted onto the folder (`Icon\r`, yes, a carriage return) would hide the real one.
+        if FileManager.default.fileExists(atPath: app.appending(path: "Icon\r").path) {
+            NSWorkspace.shared.setIcon(nil, forFile: app.path, options: [])
+        }
+        info["CFBundleIconName"] = assetName
+        func codesign(_ arguments: [String]) -> Bool {
+            let codesign = Process()
+            codesign.executableURL = URL(filePath: "/usr/bin/codesign")
+            codesign.arguments = arguments + [app.path]
+            codesign.standardOutput = FileHandle.nullDevice
+            codesign.standardError = FileHandle.nullDevice
+            guard (try? codesign.run()) != nil else { return false }
+            codesign.waitUntilExit()
+            return codesign.terminationStatus == 0
+        }
+        // Keeping the flags keeps the hardened runtime.
+        let sign = ["--force", "--sign", "-", "--preserve-metadata=entitlements,flags,requirements"]
+        let written = (try? PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+            .write(to: plist, options: .atomic)) != nil
+        guard written, codesign(sign) else {
+            // A changed plist breaks the old signature. Putting it back mends it, unless codesign gave up halfway.
+            try? old.write(to: plist, options: .atomic)
+            return codesign(["--verify", "--strict"]) || codesign(sign) ? .unchanged : .damaged
+        }
+        // Without a fresh date, Finder and the Dock keep showing the old icon.
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: app.path)
+        return nil
     }
 }

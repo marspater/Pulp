@@ -23,10 +23,16 @@ nonisolated enum BrandTheme {
     enum Size {
         static let panel = CGSize(width: 320, height: 700)
         static let popUp = CGSize(width: 352, height: 88)
-        static let settings = CGSize(width: 460, height: 400)
+        static let settings = CGSize(width: 460, height: 560)
         static let row: CGFloat = 40
         static let compactRow: CGFloat = 32
         static let icon: CGFloat = 24
+        /// The bump on top of the panel that points at the menu bar icon. It fills the gap under the menu bar.
+        static let beak = CGSize(width: 40, height: Space.xs)
+        /// An app icon tile in Settings, big enough to tell the three apart.
+        static let appIcon: CGFloat = 80
+        /// Around the chosen tile.
+        static let selectionRing: CGFloat = 2
         /// Where the tint of the panel has faded out.
         static let juice: CGFloat = 220
         static let heroRing: CGFloat = 120

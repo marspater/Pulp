@@ -19,9 +19,46 @@ private struct GeneralSettings: View {
     @Bindable var settings: AppSettings
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var iconFailure: AppIconFailure?
+    @State private var tapped: AppIconChoice?
+    @State private var taps = 0
 
     var body: some View {
         Form {
+            Section {
+                HStack(spacing: BrandTheme.Space.s) {
+                    ForEach(AppIconChoice.allCases, id: \.self) { choice in
+                        // Only takes the choice once it's on disk, so the tiles never show an icon the app doesn't wear.
+                        Button {
+                            iconFailure = choice.apply()
+                            if iconFailure == nil { settings.appIcon = choice }
+                            tapped = choice
+                            taps += 1
+                        } label: {
+                            VStack(spacing: BrandTheme.Space.xxs) {
+                                choice.image.map {
+                                    Image(nsImage: $0).resizable()
+                                        .frame(width: BrandTheme.Size.appIcon, height: BrandTheme.Size.appIcon)
+                                        .reacts(tapped == choice ? (iconFailure != nil ? .shiver : .splash) : nil, trigger: taps)
+                                        .accessibilityHidden(true)
+                                }
+                                Text(choice.title).font(BrandTheme.Typeface.caption).multilineTextAlignment(.center)
+                            }
+                        }
+                        .buttonStyle(IconTileStyle(isSelected: settings.appIcon == choice))
+                        .accessibilityAddTraits(settings.appIcon == choice ? .isSelected : [])
+                    }
+                }
+                // Equal tiles, even when one name needs two lines.
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("App Icon")
+                if let iconFailure {
+                    Text(iconFailure.message)
+                        .font(BrandTheme.Typeface.caption)
+                        .foregroundStyle(.textError)
+                }
+            }
             Section {
                 Toggle("Launch at Login", isOn: $launchesAtLogin)
                 if let loginError {
@@ -61,6 +98,21 @@ private struct GeneralSettings: View {
                 launchesAtLogin = SMAppService.mainApp.status == .enabled
             }
         }
+    }
+}
+
+/// One app icon to choose. Hover and press like every other button, with a ring around the one the app wears.
+private struct IconTileStyle: ButtonStyle {
+    let isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: BrandTheme.Radius.row)
+        configuration.label
+            .padding(BrandTheme.Space.xs)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background { if isSelected { shape.fill(.rowSelection) } }
+            .overlay { if isSelected { shape.strokeBorder(.tint, lineWidth: BrandTheme.Size.selectionRing) } }
+            .pointerFeedback(in: shape, isPressed: configuration.isPressed)
     }
 }
 

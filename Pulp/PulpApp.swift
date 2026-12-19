@@ -93,6 +93,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         notification.request.content.interruptionLevel == .passive ? .list : [.banner, .list]
     }
 
+    // Nothing to await, but the protocol's signature is async. Without it, a click would never arrive here.
+    // swiftlint:disable:next async_without_await
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
         let identifier = response.notification.request.identifier
